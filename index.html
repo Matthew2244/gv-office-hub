@@ -23,6 +23,7 @@ input,textarea,select{box-sizing:border-box;width:100%;font:inherit;font-size:mi
 button,select,input{min-height:48px}
 label{display:block;margin-top:18px;font-weight:bold}
 #hostsBtn{margin:0;width:100%}
+button.back{margin:0 0 20px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .quick{display:grid;gap:14px;margin-top:16px}
 #hostsBtn,.quick button{margin:0;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 #hostsBtn[aria-expanded=true],.quick button[aria-expanded=true]{background:#1f4e8c;color:#fff}
@@ -58,7 +59,8 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <p id="msg" class="say" role="status"></p>
 
   <section id="answer" hidden>
-    <h2 id="answerTitle" tabindex="-1">Someone's knocking</h2>
+    <button type="button" class="back">Back to the main page</button>
+<h2 id="answerTitle" tabindex="-1">Someone's knocking</h2>
     <p id="who">Loading the knock…</p>
     <button id="yes">Let them in</button>
     <button id="no">Not right now</button>
@@ -70,6 +72,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 </section>
 
   <section id="approve" hidden>
+<button type="button" class="back">Back to the main page</button>
 <h2 id="approveTitle" tabindex="-1">New host</h2>
 <p id="hostInfo">Loading the sign-up…</p>
 <button id="hostYes">Approve</button>
@@ -84,6 +87,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <button id="signBtn" aria-expanded="false" aria-controls="signPanel">Sign up to be a host</button>
 </div>
 <div id="staffPanel" class="panel" hidden>
+<button type="button" class="back">Back to the main page</button>
 <h2 id="staffTitle" tabindex="-1">Open or close my office</h2>
 <p id="noHosts" hidden>There aren't any hosts on the list yet. Press Sign up to be a host first. Your name shows up here once you're approved.</p>
 <div id="staffForm">
@@ -95,6 +99,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 </div>
 </div>
 <div id="signPanel" class="panel" hidden>
+<button type="button" class="back">Back to the main page</button>
 <h2 id="signTitle" tabindex="-1">Sign up to be a host</h2>
 <p>You only do this once. If you forget your PIN or your meeting link changes, sign up again with the same email.</p>
 <form id="hostForm">
@@ -120,6 +125,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <p><a id="signup" hidden>Sign up for a time</a></p>
 
 <form id="knockForm" hidden>
+<button type="button" class="back">Back to the main page</button>
 <h2 id="knockTitle" tabindex="-1"></h2>
 <p id="knockNote" hidden></p>
 <label for="name">Your name, the way your team knows you</label><input id="name" autocomplete="name" required aria-invalid="false">
@@ -269,7 +275,7 @@ function take(b, quiet) {
 const old = board, words = old && !quiet ? [checkKnock(old, b), changes(old, b)].filter(Boolean).join(" ") : "";
 if (!old || JSON.stringify(old) !== JSON.stringify(b)) show(b);
 board = b; boardAt = Date.now();
-if (words) set($("news"), words + (b.hosts.length ? "" : " There aren't any offices on the list right now."));
+if (words) set($("news"), words + " " + count(b));
 return words;
 }
 // ---- after knocking: wait for the answer right here
@@ -287,11 +293,13 @@ const box = el("section", "");
 box.id = "reply";
 box.className = "door open";
 box.setAttribute("role", "alert");
+const back = el("button", "Back to the main page"); back.className = "back";
 box.append(el("h2", a.status === "Approved" ? "Come on in!" : "Not right now"));
 if (a.status === "Approved") {
 box.append(el("p", a.host + " is ready for you."));
 if (/^https:\/\//i.test(a.link)) { const j = el("a", "Join " + a.host + "'s meeting"); j.href = a.link; const p = el("p", ""); p.append(j); box.append(p); }
 } else box.append(el("p", a.host + " can't see you right now. You can try again later."));
+box.append(back);
 $("home").before(box);
 say(a.status === "Approved" ? "You're in! The link is at the top of the page." : a.host + " can't see you right now.");
 if (a.status === "Approved") ding();
@@ -300,7 +308,7 @@ if (a.status === "Approved") ding();
 }
 const count = board => { const n = board.hosts.filter(h => h.open).length;
 return !board.hosts.length ? "No offices have been added yet." : n === 0 ? "No offices are open right now." : n === 1 ? "1 office is open." : n + " offices are open."; };
-const load = first => run(b => { take(b, true); if (first === true) set($("news"), count(b)); }, "getBoard", testCode);
+const load = () => run(b => { take(b, true); set($("news"), count(b)); }, "getBoard", testCode);
 
 // ---- the list keeps itself up to date while the page is showing and somebody is using it
 const EVERY = 25000, IDLE = 30 * 60000;
@@ -326,6 +334,24 @@ if (paused) { paused = false; tick(true); }
 }
 ["pointerdown", "keydown", "focusin", "scroll"].forEach(k => addEventListener(k, used, { passive: true, capture: true }));
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(ticker); else { used(); tick(); } });
+
+// ---- Back: close whatever is open and go back to the button or door they came from. What they typed stays.
+function goBack() {
+if (hostId || knockId) { location.href = location.pathname; return; }
+say("");
+if ($("reply")) { $("reply").remove(); $("officesTitle").focus(); return; }
+if (!$("knockForm").hidden) {
+$("knockForm").hidden = true;
+const d = doors.get(chosen);
+(d ? d.knock || d.title : $("officesTitle")).focus();
+return;
+}
+panel("", false);
+$("hostsPanel").hidden = true;
+$("hostsBtn").setAttribute("aria-expanded", false);
+$("hostsBtn").focus();
+}
+document.addEventListener("click", e => { if (e.target.closest(".back")) goBack(); });
 
 // ---- the Hosts button, and the two buttons inside it
 const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"]];
@@ -439,7 +465,7 @@ if (k.status !== "Waiting") answered("This knock was already answered.", "answer
 e => { $("who").hidden = true; answered(e.message, "answerTitle", "yes", "no"); });
 } else {
 live = true;
-load(true);
+load();
 later();
 }
 </script>
