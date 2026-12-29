@@ -61,8 +61,8 @@ button{border:2px solid transparent}
 
 <form id="knockForm" hidden>
 <h2 id="knockTitle" tabindex="-1"></h2>
-<label for="name">Your name</label><input id="name" autocomplete="name" required>
-<label for="email">Your email</label><input id="email" type="email" autocomplete="email" required>
+<label for="name">Your name</label><input id="name" autocomplete="name" required aria-invalid="false">
+<label for="email">Your email</label><input id="email" type="email" autocomplete="email" required aria-invalid="false">
 <label for="about">What's it about? (optional)</label><textarea id="about"></textarea>
 <button>Send knock</button>
 </form>
@@ -80,12 +80,12 @@ button{border:2px solid transparent}
 <summary>Staff: sign up to be a host</summary>
 <p>You only do this once. If you forget your PIN or your meeting link changes, sign up again with the same email.</p>
 <form id="hostForm">
-<label for="hName">Your name, the way members know you</label><input id="hName" autocomplete="name" maxlength="60" required>
-<label for="hHelps">What do you help with?</label><input id="hHelps" maxlength="200" required>
-<label for="hEmail">Email for your knocks</label><input id="hEmail" type="email" autocomplete="email" required>
-<label for="hLink">Your meeting link, like Zoom</label><input id="hLink" type="url" placeholder="https://" required>
-<label for="hPin">Pick a PIN, 4 to 8 numbers</label><input id="hPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" title="4 to 8 numbers" autocomplete="new-password" required>
-<label for="hPin2">Type your PIN again</label><input id="hPin2" type="password" inputmode="numeric" autocomplete="new-password" required>
+<label for="hName">Your name, the way members know you</label><input id="hName" autocomplete="name" maxlength="60" required aria-invalid="false">
+<label for="hHelps">What do you help with?</label><input id="hHelps" maxlength="200" required aria-invalid="false">
+<label for="hEmail">Email for your knocks</label><input id="hEmail" type="email" autocomplete="email" required aria-invalid="false">
+<label for="hLink">Your meeting link, like Zoom</label><input id="hLink" type="url" placeholder="https://" required aria-invalid="false">
+<label for="hPin">Pick a PIN, 4 to 8 numbers</label><input id="hPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" title="4 to 8 numbers" autocomplete="new-password" required aria-invalid="false">
+<label for="hPin2">Type your PIN again</label><input id="hPin2" type="password" inputmode="numeric" autocomplete="new-password" required aria-invalid="false">
 <label for="hPush">Your Pushover user key (optional)</label><input id="hPush" maxlength="30" pattern="[A-Za-z0-9]{30}" title="30 letters and numbers, from the Pushover app or website" autocomplete="off">
 <button>Sign up</button>
 </form>
