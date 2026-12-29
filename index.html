@@ -35,7 +35,7 @@ button{border:2px solid transparent}
   <h1>GV Office Hub</h1>
 
   <section id="answer" hidden>
-    <h2>Someone's knocking</h2>
+    <h2 id="answerTitle" tabindex="-1">Someone's knocking</h2>
     <p id="who">Loading the knock…</p>
     <button id="yes">Let them in</button>
     <button id="no">Not right now</button>
@@ -47,7 +47,7 @@ button{border:2px solid transparent}
 </section>
 
   <section id="approve" hidden>
-<h2>New host</h2>
+<h2 id="approveTitle" tabindex="-1">New host</h2>
 <p id="hostInfo">Loading the sign-up…</p>
 <button id="hostYes">Approve</button>
 <button id="hostNo">Don't approve</button>
@@ -240,7 +240,9 @@ if (open) { mine = who; $("myDoor").hidden = false; look(); timer = setInterval(
 $("openBtn").onclick = () => toggle(true);
 $("closeBtn").onclick = () => toggle(false);
 
-const reply = ok => { say("Sending…"); run(say, "answerKnock", knockId, ok); };
+// Nothing left to answer: take the buttons away and keep the reader's place on the heading.
+const answered = (text, title, yes, no) => { if ($(yes) === document.activeElement || $(no) === document.activeElement) $(title).focus(); $(yes).hidden = $(no).hidden = true; say(text); };
+const reply = ok => { say("Sending…"); run(text => answered(text, "answerTitle", "yes", "no"), "answerKnock", knockId, ok); };
 $("yes").onclick = () => reply(true);
 $("no").onclick = () => reply(false);
 
@@ -252,21 +254,24 @@ run(text => { say(text); $("hostForm").reset(); $("officesTitle").focus(); }, "s
 $("hName").value, $("hHelps").value, $("hEmail").value, $("hLink").value, $("hPin").value, $("hPush").value);
 };
 const hostId = new URLSearchParams(location.search).get("host") || "";
-const decide = ok => { say("Saving…"); run(text => { say(text); $("hostYes").hidden = $("hostNo").hidden = true; }, "answerSignup", hostId, ok); };
+const decide = ok => { say("Saving…"); run(text => answered(text, "approveTitle", "hostYes", "hostNo"), "answerSignup", hostId, ok); };
 $("hostYes").onclick = () => decide(true);
 $("hostNo").onclick = () => decide(false);
 
 if (hostId) {
 $("home").hidden = true;
 $("approve").hidden = false;
-run(h => { $("hostInfo").textContent = h.name + " wants to be a host. Helps with: " + h.helps + ". Email: " + h.email +
+ask("getSignup", [hostId]).then(h => { $("hostInfo").textContent = h.name + " wants to be a host. Helps with: " + h.helps + ". Email: " + h.email +
 ". Meeting link: " + h.link + "." + (h.again ? " This replaces the office they already have." : "");
-if (h.status !== "Waiting") { $("hostYes").hidden = $("hostNo").hidden = true; say("This one was already approved."); } }, "getSignup", hostId);
+if (h.status !== "Waiting") answered("This one was already approved.", "approveTitle", "hostYes", "hostNo"); },
+e => { $("hostInfo").hidden = true; answered(e.message, "approveTitle", "hostYes", "hostNo"); });
 } else if (knockId) {
 $("home").hidden = true;
 $("answer").hidden = false;
-run(k => $("who").textContent = k.name + " is at your door. About: " +
-(k.about || "not said") + ". Status: " + k.status + ".", "getKnock", knockId);
+ask("getKnock", [knockId]).then(k => { $("who").textContent = k.name + " is at your door. About: " +
+(k.about || "not said") + ". Status: " + k.status + ".";
+if (k.status !== "Waiting") answered("This knock was already answered.", "answerTitle", "yes", "no"); },
+e => { $("who").hidden = true; answered(e.message, "answerTitle", "yes", "no"); });
 } else {
 load(true);
 }
