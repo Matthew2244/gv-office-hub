@@ -6,27 +6,37 @@
 <meta name="robots" content="noindex">
 <title>GV Office Hub</title>
 <style>
-body{margin:0;background:#eef6fb;color:#14263d;font:18px/1.5 Verdana,sans-serif}
-main{max-width:36rem;margin:auto;padding:1rem}
-h1{background:#1f4e8c;color:#fff;border-radius:40px 40px 8px 8px;padding:1.5rem 1rem;text-align:center}
-  .door{background:#fff;border:4px solid #8a94a6;border-radius:48px 48px 10px 10px;padding:1rem 1.25rem;margin:1rem 0}
-  .door.open{border-color:#0f766e;background:#fffbe6}
-label{display:block;margin-top:.75rem;font-weight:bold}
-input,textarea,select{box-sizing:border-box;width:100%;font:inherit;padding:.5rem;border:2px solid #1f4e8c;border-radius:8px}
-button{font:inherit;font-weight:bold;margin:.75rem .5rem 0 0;padding:.6rem 1rem;border:0;border-radius:999px;background:#1f4e8c;color:#fff}
-a{color:#1f4e8c}
-  :focus-visible{outline:4px solid #d97706;outline-offset:2px}
-  #msg{font-weight:bold;position:sticky;bottom:0;background:#fde68a;padding:.5rem;border-radius:8px}
-  #msg:empty{padding:0}
-  [hidden]{display:none}
-p,h2,h3{overflow-wrap:anywhere}
-summary{padding:.6rem 0;min-height:44px;box-sizing:border-box;font-weight:bold;cursor:pointer}
+/* Everything is in rem, so it grows with the phone's or browser's own text size. */
+@supports (-webkit-touch-callout:none){html{font:-apple-system-body}}
+body{margin:0;background:#eef6fb;color:#14263d;font:1rem/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+@supports (-webkit-touch-callout:none){body{font-size:.95rem}}
+main{max-width:36rem;margin:auto;padding:.6rem .75rem}
+h1{background:#1f4e8c;color:#fff;border-radius:1.5rem 1.5rem .5rem .5rem;padding:.6rem .75rem;margin:0 0 .6rem;text-align:center;font-size:1.3rem;line-height:1.3}
+h2{font-size:1.15rem;margin:.9rem 0 .3rem}
+h3{font-size:1.05rem;margin:0}
+p{margin:.35rem 0}
+.quick{display:flex;flex-wrap:wrap;gap:.5rem}
+.quick button{flex:1 1 9rem;margin:0;background:#fff;color:#1f4e8c;border:2px solid #1f4e8c}
+.quick button[aria-expanded=true]{background:#1f4e8c;color:#fff}
+.panel{background:#fff;border:2px solid #1f4e8c;border-radius:.6rem;padding:.25rem .75rem .75rem;margin:.6rem 0}
+.door{background:#fff;border:3px solid #8a94a6;border-radius:1.5rem 1.5rem .5rem .5rem;padding:.6rem .9rem;margin:.6rem 0}
+.door.open{border-color:#0f766e;background:#fffbe6}
+label{display:block;margin-top:.6rem;font-weight:bold}
+input,textarea,select{box-sizing:border-box;width:100%;font:inherit;padding:.4rem .5rem;border:2px solid #1f4e8c;border-radius:.5rem}
+button{font:inherit;font-weight:bold;margin:.5rem .5rem 0 0;padding:.4rem .9rem;border:2px solid transparent;border-radius:1.5rem;background:#1f4e8c;color:#fff}
 button,select,input{min-height:44px}
+a{color:#1f4e8c}
+:focus-visible{outline:4px solid #d97706;outline-offset:2px}
+#msg{font-weight:bold;position:sticky;bottom:0;background:#fde68a;padding:.4rem .6rem;border-radius:.5rem}
+#msg:empty{padding:0}
+#news:not(:empty){font-weight:bold;color:#0b5a53}
+[hidden]{display:none!important}
+p,h2,h3{overflow-wrap:anywhere}
 select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:2.5rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .8rem center/14px}
-@media (forced-colors:active){select{-webkit-appearance:auto;appearance:auto;background-image:none}}
-html{scroll-padding-bottom:7rem}
-button{border:2px solid transparent}
-#ring:not(:empty){font-weight:bold;font-size:1.25rem;background:#fff;border:4px solid #b45309;border-radius:8px;padding:.75rem}
+@media (forced-colors:active){select{-webkit-appearance:auto;appearance:auto;background-image:none}.quick button[aria-expanded=true]{border-width:4px}}
+html{scroll-padding-bottom:6rem}
+#ring:not(:empty){font-weight:bold;font-size:1.1rem;background:#fff;border:4px solid #b45309;border-radius:.5rem;padding:.6rem}
+@media (min-width:44rem){body{font-size:1.125rem;font-family:Verdana,sans-serif}main{padding:1rem}h1{font-size:2rem;padding:1.25rem 1rem;border-radius:2.5rem 2.5rem .5rem .5rem}h2{font-size:1.5rem}h3{font-size:1.2rem}.door{padding:1rem 1.25rem}}
 @media (max-height:480px){#msg{position:static}html{scroll-padding-bottom:0}}
 </style>
 </head>
@@ -54,30 +64,23 @@ button{border:2px solid transparent}
 </section>
 
 <section id="home">
-<h2 id="officesTitle" tabindex="-1">Offices</h2>
-<button id="refresh">Check who's open</button>
-<div id="doors">Loading offices…</div>
-<p><a id="signup" hidden>Sign up for a time</a></p>
-
-<form id="knockForm" hidden>
-<h2 id="knockTitle" tabindex="-1"></h2>
-<label for="name">Your name</label><input id="name" autocomplete="name" required aria-invalid="false">
-<label for="email">Your email</label><input id="email" type="email" autocomplete="email" required aria-invalid="false">
-<label for="about">What's it about? (optional)</label><textarea id="about"></textarea>
-<button>Send knock</button>
-</form>
-
-<details>
-<summary>Staff: open or close your office</summary>
+<div class="quick">
+<button id="staffBtn" aria-expanded="false" aria-controls="staffPanel">Open or close my office</button>
+<button id="signBtn" aria-expanded="false" aria-controls="signPanel">Sign up to be a host</button>
+</div>
+<div id="staffPanel" class="panel" hidden>
+<h2 id="staffTitle" tabindex="-1">Open or close my office</h2>
+<p id="noHosts" hidden>There aren't any hosts on the list yet. Press Sign up to be a host first. Your name shows up here once you're approved.</p>
+<div id="staffForm">
 <label for="me">Your name</label><select id="me"></select>
 <label for="pin">Your PIN</label><input id="pin" type="password" autocomplete="off">
 <button id="openBtn">Open my office</button>
 <button id="closeBtn">Close my office</button>
 <button id="testBell">Try the doorbell</button>
-</details>
-
-<details>
-<summary>Staff: sign up to be a host</summary>
+</div>
+</div>
+<div id="signPanel" class="panel" hidden>
+<h2 id="signTitle" tabindex="-1">Sign up to be a host</h2>
 <p>You only do this once. If you forget your PIN or your meeting link changes, sign up again with the same email.</p>
 <form id="hostForm">
 <label for="hName">Your name, the way members know you</label><input id="hName" autocomplete="name" maxlength="60" required aria-invalid="false">
@@ -89,7 +92,22 @@ button{border:2px solid transparent}
 <label for="hPush">Your Pushover user key (optional)</label><input id="hPush" maxlength="30" pattern="[A-Za-z0-9]{30}" title="30 letters and numbers, from the Pushover app or website" autocomplete="off">
 <button>Sign up</button>
 </form>
-</details>
+</div>
+
+<h2 id="officesTitle" tabindex="-1">Offices</h2>
+<p id="news" role="status"></p>
+<div id="doors"><p id="none">Loading offices…</p></div>
+<button id="refresh">Check who's open</button>
+<p><a id="signup" hidden>Sign up for a time</a></p>
+
+<form id="knockForm" hidden>
+<h2 id="knockTitle" tabindex="-1"></h2>
+<p id="knockNote" hidden></p>
+<label for="name">Your name</label><input id="name" autocomplete="name" required aria-invalid="false">
+<label for="email">Your email</label><input id="email" type="email" autocomplete="email" required aria-invalid="false">
+<label for="about">What's it about? (optional)</label><textarea id="about"></textarea>
+<button>Send knock</button>
+</form>
 </section>
 
 <p id="msg" role="status"></p>
@@ -117,30 +135,94 @@ node.textContent = text;
 return node;
 }
 
-function show(board) {
-$("doors").replaceChildren();
-const picked = $("me").value;
-$("me").replaceChildren();
-board.hosts.forEach(h => {
-const door = el("div", "");
-door.className = h.open ? "door open" : "door";
-door.append(el("h3", h.name + (h.open ? ": open" : ": closed")), el("p", h.helps));
-if (h.open) {
-const b = el("button", "Knock on " + h.name + "'s door");
-b.onclick = () => {
+// ---- the office list. Only what really changed is touched, so nobody loses their place or a half-typed knock.
+let board = null, boardAt = 0;
+const testCode = new URLSearchParams(location.search).get("test") || "";
+const doors = new Map();
+const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+function makeDoor(name) {
+const box = el("div", ""), title = el("h3", ""), about = el("p", "");
+title.tabIndex = -1;
+box.append(title, about);
+return { box: box, title: title, about: about, knock: null };
+}
+function drawDoor(d, h) {
+d.box.className = h.open ? "door open" : "door";
+set(d.title, h.name + (h.open ? ": open" : ": closed"));
+set(d.about, h.helps);
+if (h.open && !d.knock) {
+d.knock = el("button", "Knock on " + h.name + "'s door");
+d.knock.onclick = () => {
 chosen = h.name;
-$("knockTitle").textContent = "Knocking for " + h.name;
+set($("knockTitle"), "Knocking for " + h.name);
+$("knockNote").hidden = true;
 $("knockForm").hidden = false;
 $("knockTitle").focus();
 };
-door.append(b);
+d.box.append(d.knock);
+} else if (!h.open && d.knock) {
+if (document.activeElement === d.knock) d.title.focus();
+d.knock.remove();
+d.knock = null;
 }
-$("doors").append(door);
-$("me").append(el("option", h.name));
+}
+function show(b) {
+const names = b.hosts.map(h => h.name);
+doors.forEach((d, name) => {
+if (names.includes(name)) return;
+if (d.box.contains(document.activeElement)) $("officesTitle").focus();
+d.box.remove();
+doors.delete(name);
 });
-if (picked) $("me").value = picked;
-if (!board.hosts.length) $("doors").textContent = "No offices have been added yet.";
-if (board.signup) { $("signup").href = board.signup; $("signup").hidden = false; }
+b.hosts.forEach((h, i) => {
+if (!doors.has(h.name)) {
+const d = makeDoor(h.name);
+doors.set(h.name, d);
+const next = b.hosts.slice(i + 1).map(n => doors.get(n.name)).find(n => n);
+$("doors").insertBefore(d.box, next ? next.box : null);
+}
+drawDoor(doors.get(h.name), h);
+});
+$("none").hidden = names.length > 0;
+if (!names.length) set($("none"), "No offices have been added yet.");
+if ([...$("me").options].map(o => o.value).join("\n") !== names.join("\n")) {
+const picked = $("me").value;
+$("me").replaceChildren(...names.map(n => el("option", n)));
+if (names.includes(picked)) $("me").value = picked;
+}
+$("noHosts").hidden = names.length > 0;
+$("staffForm").hidden = !names.length;
+if (b.signup) { $("signup").href = b.signup; $("signup").hidden = false; }
+}
+// What changed since the last look, in words. "Just" only if the last look was a moment ago.
+function changes(old, now) {
+const recent = Date.now() - boardAt < 90000, was = new Map(old.hosts.map(h => [h.name, h.open]));
+const mine = $("knockForm").hidden ? "" : chosen; // checkKnock already talks about that one
+const said = now.hosts.filter(h => h.name !== mine && h.open !== !!was.get(h.name))
+.map(h => h.name + "'s office " + (recent ? "just " + (h.open ? "opened" : "closed") : "is " + (h.open ? "open" : "closed") + " now") + ".");
+old.hosts.forEach(h => { if (h.open && !now.hosts.some(n => n.name === h.name)) said.push(h.name + "'s office " + (recent ? "just closed." : "is closed now.")); });
+return said.join(" ");
+}
+// If the office they're writing to closes, say so and keep what they typed.
+function checkKnock(old, now) {
+if ($("knockForm").hidden || !chosen) return "";
+const open = b => b.hosts.some(h => h.name === chosen && h.open);
+if (open(old) === open(now)) return "";
+const text = open(now) ? chosen + "'s office is open again. You can send your knock."
+: chosen + "'s office just closed, so you can't knock right now. What you typed is still here, and this page will say so if they open again.";
+set($("knockNote"), text);
+$("knockNote").hidden = false;
+return text;
+}
+function take(b, quiet) {
+const old = board, words = old && !quiet ? [checkKnock(old, b), changes(old, b)].filter(Boolean).join(" ") : "";
+if (!old || JSON.stringify(old) !== JSON.stringify(b)) show(b);
+board = b; boardAt = Date.now();
+if (words) {
+set($("news"), words);
+if (/^(No|\d+) offices? (is|are) open|^List updated/.test($("msg").textContent)) say(""); // that count is old now
+}
+return words;
 }
 // ---- after knocking: wait for the answer right here
 let waiting;
@@ -170,15 +252,48 @@ if (a.status === "Approved") ding();
 }
 const count = board => { const n = board.hosts.filter(h => h.open).length;
 return n === 0 ? "No offices are open right now." : n === 1 ? "1 office is open." : n + " offices are open."; };
-const load = first => run(b => { show(b); if (first === true) say(count(b)); }, "getBoard");
+const load = first => run(b => { take(b, true); if (first === true) say(count(b)); }, "getBoard", testCode);
 
-$("refresh").onclick = () => { say("Checking…"); run(b => { show(b); say("List updated. " + count(b)); }, "getBoard"); };
+// ---- the list keeps itself up to date while the page is showing and somebody is using it
+const EVERY = 25000, IDLE = 30 * 60000;
+let live = false, ticker, lastUse = Date.now(), paused = false, misses = 0;
+function later() { clearTimeout(ticker); if (live && !document.hidden && !paused) ticker = setTimeout(tick, EVERY); }
+function tick() {
+clearTimeout(ticker);
+if (!live || document.hidden || paused) return;
+if (Date.now() - lastUse > IDLE) {
+paused = true;
+set($("news"), "This list stopped updating because the page wasn't used for 30 minutes. Press Check who's open to start it again.");
+return;
+}
+ask("getBoard", [testCode]).then(b => {
+if (misses >= 3) set($("news"), "The list is up to date again.");
+misses = 0;
+take(b);
+}, () => { if (++misses === 3) set($("news"), "Can't reach the office hub right now, so this list may be out of date. It'll keep trying."); }).then(later);
+}
+function used() {
+lastUse = Date.now();
+if (paused) { paused = false; set($("news"), ""); tick(); }
+}
+["pointerdown", "keydown", "focusin", "scroll"].forEach(k => addEventListener(k, used, { passive: true, capture: true }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(ticker); else { used(); tick(); } });
+
+// ---- the two buttons at the top
+const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"]];
+function panel(btn, open) {
+panels.forEach(([b, p]) => { const on = b === btn && open; $(b).setAttribute("aria-expanded", on); $(p).hidden = !on; });
+}
+panels.forEach(([b, p, t]) => $(b).onclick = () => { const open = $(p).hidden; panel(b, open); if (open) $(t).focus(); });
+
+$("refresh").onclick = () => { say("Checking…"); run(b => { set($("news"), ""); take(b, true); say("List updated. " + count(b)); later(); }, "getBoard", testCode); };
 $("knockForm").onsubmit = e => {
 e.preventDefault();
 say("Knocking…");
 sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); // so the answer can make a sound
-run(r => { say(r.say); waitFor(r.ticket); $("knockForm").hidden = true; $("about").value = ""; $("officesTitle").focus(); },
-"knock", chosen, $("name").value, $("email").value, $("about").value);
+ask("knock", [chosen, $("name").value, $("email").value, $("about").value]).then(
+r => { say(r.say); waitFor(r.ticket); $("knockForm").hidden = true; $("about").value = ""; $("officesTitle").focus(); },
+e => { say(e.message); if (/just closed/.test(e.message)) ask("getBoard", [testCode]).then(b => take(b), () => {}); }); // their words stay in the form
 };
 // ---- the doorbell: while a host's office is open and this page is up, look for knocks
 let sound, timer, mine = null, heard = new Set(), shown = "";
@@ -250,7 +365,7 @@ $("hostForm").onsubmit = e => {
 e.preventDefault();
 if ($("hPin").value !== $("hPin2").value) { say("The two PINs don't match. Type them again."); $("hPin").focus(); return; }
 say("Signing you up…");
-run(text => { say(text); $("hostForm").reset(); $("officesTitle").focus(); }, "signUp",
+run(text => { say(text); $("hostForm").reset(); panel("signBtn", false); $("signBtn").focus(); }, "signUp",
 $("hName").value, $("hHelps").value, $("hEmail").value, $("hLink").value, $("hPin").value, $("hPush").value);
 };
 const hostId = new URLSearchParams(location.search).get("host") || "";
@@ -273,7 +388,9 @@ ask("getKnock", [knockId]).then(k => { $("who").textContent = k.name + " is at y
 if (k.status !== "Waiting") answered("This knock was already answered.", "answerTitle", "yes", "no"); },
 e => { $("who").hidden = true; answered(e.message, "answerTitle", "yes", "no"); });
 } else {
+live = true;
 load(true);
+later();
 }
 </script>
 </body>
