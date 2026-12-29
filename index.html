@@ -16,14 +16,16 @@ h1{background:#1f4e8c;color:#fff;border-radius:40px 40px 8px 8px;padding:20px 12
 h2{font-size:min(1.35rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 12px}
 h3{font-size:min(1.15rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 8px}
 p{margin:12px 0}
-section+section,#officesTitle{margin-top:32px}
+section+section{margin-top:32px}
+#offices{background:#fff;border:2px solid #1f4e8c;border-radius:12px;padding:18px 16px 20px;margin:28px 0}#offices .door:last-child{margin-bottom:0}
 button{font:inherit;font-weight:bold;font-size:min(1em,calc(32px/var(--adj,1)));line-height:1.3;display:block;width:100%;margin:16px 0 0;padding:10px 16px;border:2px solid transparent;border-radius:28px;background:#1f4e8c;color:#fff}
 input,textarea,select{box-sizing:border-box;width:100%;font:inherit;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.3;margin-top:6px;padding:8px;border:2px solid #1f4e8c;border-radius:8px}
 button,select,input{min-height:48px}
 label{display:block;margin-top:18px;font-weight:bold}
-.quick{display:grid;gap:14px}
-.quick button{margin:0;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
-.quick button[aria-expanded=true]{background:#1f4e8c;color:#fff}
+#hostsBtn{margin:0;width:100%}
+.quick{display:grid;gap:14px;margin-top:16px}
+#hostsBtn,.quick button{margin:0;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
+#hostsBtn[aria-expanded=true],.quick button[aria-expanded=true]{background:#1f4e8c;color:#fff}
 .panel,#knockForm,#answer,#myDoor,#approve{background:#fff;border:2px solid #1f4e8c;border-radius:12px;padding:18px 16px 20px;margin:20px 0}
 .door{background:#fff;border:4px solid #8a94a6;border-radius:48px 48px 10px 10px;padding:20px;margin:20px 0}
 .door.open{border-color:#0f766e;background:#fffbe6}
@@ -37,8 +39,8 @@ a{color:#1f4e8c}
 [hidden]{display:none!important}
 p,h1,h2,h3,label,button{overflow-wrap:anywhere}
 select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/14px}
-@media (forced-colors:active){select{-webkit-appearance:auto;appearance:auto;background-image:none}.quick button[aria-expanded=true]{border-width:4px}}
-@media (min-width:44rem){body{font-size:1.125rem}h1{font-size:min(2rem,calc(64px/var(--adj,1)));padding:27px 16px}h2{font-size:min(1.5rem,calc(56px/var(--adj,1)))}.quick{grid-template-columns:1fr 1fr}button{display:inline-block;width:auto;margin-right:9px}.quick button{width:100%}}
+@media (forced-colors:active){select{-webkit-appearance:auto;appearance:auto;background-image:none}#hostsBtn[aria-expanded=true],.quick button[aria-expanded=true]{border-width:4px}}
+@media (min-width:44rem){body{font-size:1.125rem}h1{font-size:min(2rem,calc(64px/var(--adj,1)));padding:27px 16px}h2{font-size:min(1.5rem,calc(56px/var(--adj,1)))}.quick{grid-template-columns:1fr 1fr}button{display:inline-block;width:auto;margin-right:9px}#hostsBtn,.quick button{width:100%}}
 /* Big text: the words get the width, the gaps stay. */
 .big main{padding:10px 10px 40px}
 .big body{line-height:1.35}
@@ -46,6 +48,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 .big .quick{grid-template-columns:1fr}
 .big button{display:block;width:100%;margin-right:0;border-radius:16px;padding:10px}
 .big .door,.big .panel,.big #knockForm,.big #answer,.big #myDoor,.big #approve{border-width:3px;border-radius:16px 16px 8px 8px;padding:12px 8px 16px}
+.big #offices{background:none;border-width:3px 0 0;border-radius:0;padding:16px 0 0}
 #probe{position:absolute;left:-999px;top:0;visibility:hidden;white-space:nowrap;font:16px Arial,sans-serif}
 </style>
 </head>
@@ -74,6 +77,8 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 </section>
 
 <section id="home">
+<button id="hostsBtn" aria-expanded="false" aria-controls="hostsPanel">Hosts</button>
+<div id="hostsPanel" hidden>
 <div class="quick">
 <button id="staffBtn" aria-expanded="false" aria-controls="staffPanel">Open or close my office</button>
 <button id="signBtn" aria-expanded="false" aria-controls="signPanel">Sign up to be a host</button>
@@ -104,16 +109,20 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 </form>
 </div>
 
+</div>
+
+<section id="offices" aria-labelledby="officesTitle">
 <h2 id="officesTitle" tabindex="-1">Offices</h2>
 <p id="news" role="status"></p>
-<div id="doors"><p id="none">Loading offices…</p></div>
 <button id="refresh">Check who's open</button>
+<div id="doors"><p id="none">Loading offices…</p></div>
+</section>
 <p><a id="signup" hidden>Sign up for a time</a></p>
 
 <form id="knockForm" hidden>
 <h2 id="knockTitle" tabindex="-1"></h2>
 <p id="knockNote" hidden></p>
-<label for="name">Your name</label><input id="name" autocomplete="name" required aria-invalid="false">
+<label for="name">Your name, the way your team knows you</label><input id="name" autocomplete="name" required aria-invalid="false">
 <label for="email">Your email</label><input id="email" type="email" autocomplete="email" required aria-invalid="false">
 <label for="about">What's it about? (optional)</label><textarea id="about"></textarea>
 <button>Send knock</button>
@@ -127,6 +136,8 @@ const $ = id => document.getElementById(id);
 const API = "https://script.google.com/macros/s/AKfycbzVbuFSc3rqt4-51BaBysou8j7N6f4WHVjYfndPXHjRJKDIzbfvAIiFcgcKO1sop6We/exec?hub=1"; // the script's web address
 const knockId = new URLSearchParams(location.search).get("knock") || "";
 let chosen = "";
+const me = $("me"), meSpot = document.createComment("name picker");
+me.replaceWith(meSpot); // Safari reads a hidden picker out as "menu", so it's only on the page while its form is open
 
 // ---- fit the page to the text size this phone or browser really uses
 const probe = $("probe"), ruler = document.createElement("canvas").getContext("2d");
@@ -153,7 +164,7 @@ const at = m.getBoundingClientRect();
 if (at.top >= 0 && at.bottom <= tall) return;
 const copy = document.createElement("p");
 copy.id = "echo"; copy.className = "say"; copy.setAttribute("aria-hidden", "true"); copy.textContent = m.textContent;
-pressed.after(copy);
+if (pressed.closest("#offices")) $("offices").before(copy); else pressed.after(copy);
 }
 const say = text => { $("msg").textContent = text; settle(); };
 fit();
@@ -225,10 +236,10 @@ $("doors").insertBefore(d.box, next ? next.box : null);
 drawDoor(doors.get(h.name), h);
 });
 $("none").hidden = true; // from here on the line above the list says it
-if ([...$("me").options].map(o => o.value).join("\n") !== names.join("\n")) {
-const picked = $("me").value;
-$("me").replaceChildren(...names.map(n => el("option", n)));
-if (names.includes(picked)) $("me").value = picked;
+if ([...me.options].map(o => o.value).join("\n") !== names.join("\n")) {
+const picked = me.value;
+me.replaceChildren(...names.map(n => el("option", n)));
+if (names.includes(picked)) me.value = picked;
 }
 $("noHosts").hidden = names.length > 0;
 $("staffForm").hidden = !names.length;
@@ -316,11 +327,13 @@ if (paused) { paused = false; tick(true); }
 ["pointerdown", "keydown", "focusin", "scroll"].forEach(k => addEventListener(k, used, { passive: true, capture: true }));
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(ticker); else { used(); tick(); } });
 
-// ---- the two buttons at the top
+// ---- the Hosts button, and the two buttons inside it
 const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"]];
 function panel(btn, open) {
 panels.forEach(([b, p]) => { const on = b === btn && open; $(b).setAttribute("aria-expanded", on); $(p).hidden = !on; });
+if (btn === "staffBtn" && open) meSpot.replaceWith(me); else if (me.isConnected) me.replaceWith(meSpot);
 }
+$("hostsBtn").onclick = () => { const open = $("hostsPanel").hidden; $("hostsPanel").hidden = !open; $("hostsBtn").setAttribute("aria-expanded", open); if (!open) panel("", false); };
 panels.forEach(([b, p, t]) => $(b).onclick = () => { const open = $(p).hidden; panel(b, open); if (open) $(t).focus(); });
 
 $("refresh").onclick = () => ask("getBoard", [testCode]).then(b => { misses = 0; take(b, true); $("news").textContent = "List updated. " + count(b); later(); }, e => say(e.message));
@@ -385,7 +398,7 @@ const look = () => mine && ask("getMyKnocks", [mine.name, mine.pin]).then(r => m
 function stop() { clearInterval(timer); mine = null; shown = ""; $("myDoor").hidden = true; ringText(""); }
 $("testBell").onclick = ding;
 
-const toggle = open => { const who = { name: $("me").value, pin: $("pin").value };
+const toggle = open => { const who = { name: me.value, pin: $("pin").value };
 if (open) { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } // the browser only allows sound after a press
 run(text => { say(text); load(); stop();
 if (open) { mine = who; $("myDoor").hidden = false; look(); timer = setInterval(look, 12000); } }, "setOpen", who.name, who.pin, open); };
