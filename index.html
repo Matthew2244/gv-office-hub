@@ -17,7 +17,7 @@ h2{font-size:min(1.35rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 12p
 h3{font-size:min(1.15rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 8px}
 p{margin:12px 0}
 section+section{margin-top:32px}
-#offices{background:#fff;border:2px solid #1f4e8c;border-radius:12px;padding:18px 16px 20px;margin:28px 0}#offices .door:last-child{margin-bottom:0}
+#offices{background:#fff;border:2px solid #1f4e8c;border-radius:12px;padding:18px 16px 20px;margin:28px 0}
 button{font:inherit;font-weight:bold;font-size:min(1em,calc(32px/var(--adj,1)));line-height:1.3;display:block;width:100%;margin:16px 0 0;padding:10px 16px;border:2px solid transparent;border-radius:28px;background:#1f4e8c;color:#fff}
 input,textarea,select{box-sizing:border-box;width:100%;font:inherit;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.3;margin-top:6px;padding:8px;border:2px solid #1f4e8c;border-radius:8px}
 button,select,input{min-height:48px}
@@ -30,6 +30,7 @@ button.back{margin:0 0 20px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .panel,#knockForm,#answer,#myDoor,#approve{background:#fff;border:2px solid #1f4e8c;border-radius:12px;padding:18px 16px 20px;margin:20px 0}
 .door{background:#fff;border:4px solid #8a94a6;border-radius:48px 48px 10px 10px;padding:20px;margin:20px 0}
 .door.open{border-color:#0f766e;background:#fffbe6}
+.door.busy{border-color:#b45309;background:#fff7ed}
 a{color:#1f4e8c}
 :focus-visible{outline:4px solid #d97706;outline-offset:2px}
 .say{font-weight:bold;background:#fde68a;padding:10px 14px;border-radius:8px;margin:0 0 20px;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.4}
@@ -83,17 +84,19 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <button id="hostsBtn" aria-expanded="false" aria-controls="hostsPanel">Hosts</button>
 <div id="hostsPanel" hidden>
 <div class="quick">
-<button id="staffBtn" aria-expanded="false" aria-controls="staffPanel">Open or close my office</button>
+<button id="staffBtn" aria-expanded="false" aria-controls="staffPanel">Set my office status</button>
 <button id="signBtn" aria-expanded="false" aria-controls="signPanel">Sign up to be a host</button>
 </div>
 <div id="staffPanel" class="panel" hidden>
 <button type="button" class="back">Back to the main page</button>
-<h2 id="staffTitle" tabindex="-1">Open or close my office</h2>
+<h2 id="staffTitle" tabindex="-1">Set my office status</h2>
 <p id="noHosts" hidden>There aren't any hosts on the list yet. Press Sign up to be a host first. Your name shows up here once you're approved.</p>
 <div id="staffForm">
 <label for="me">Your name</label><select id="me"></select>
 <label for="pin">Your PIN</label><input id="pin" type="password" autocomplete="off">
 <button id="openBtn">Open my office</button>
+<button id="welcomeBtn">In a session, still welcoming</button>
+<button id="busyBtn">In a session, busy</button>
 <button id="closeBtn">Close my office</button>
 <button id="testBell">Try the doorbell</button>
 </div>
@@ -119,8 +122,8 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <section id="offices" aria-labelledby="officesTitle">
 <h2 id="officesTitle" tabindex="-1">Offices</h2>
 <p id="news" role="status"></p>
-<button id="refresh">Check who's open</button>
 <div id="doors"><p id="none">Loading offices…</p></div>
+<button id="refresh">Update the list</button>
 </section>
 <p><a id="signup" hidden>Sign up for a time</a></p>
 
@@ -198,16 +201,23 @@ let board = null, boardAt = 0;
 const testCode = new URLSearchParams(location.search).get("test") || "";
 const doors = new Map();
 const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+// Open and Still welcoming can be knocked on. Busy and Closed can't.
+const WORDS = { open: "open", welcome: "still welcoming", busy: "busy", closed: "closed" };
+const stat = h => h && WORDS[h.status] ? h.status : h && h.open ? "open" : "closed";
 function makeDoor(name) {
 const box = el("div", ""), title = el("h3", ""), about = el("p", "");
 title.tabIndex = -1;
-box.append(title, about);
-return { box: box, title: title, about: about, knock: null };
+const more = el("p", "");
+box.append(title, about, more);
+return { box: box, title: title, about: about, more: more, knock: null };
 }
 function drawDoor(d, h) {
-d.box.className = h.open ? "door open" : "door";
-set(d.title, h.name + (h.open ? ": open" : ": closed"));
-set(d.about, h.helps);
+const s = stat(h);
+d.box.className = "door" + (h.open ? " open" : s === "busy" ? " busy" : "");
+set(d.title, h.name + ": " + WORDS[s]);
+set(d.about, "Helps with: " + h.helps);
+set(d.more, s === "welcome" ? "In a session, and anyone can come. Knock to join." : s === "busy" ? "In a session right now, so no knocks for the moment." : "");
+d.more.hidden = !d.more.textContent;
 if (h.open && !d.knock) {
 d.knock = el("button", "Knock on " + h.name + "'s door");
 d.knock.onclick = () => {
@@ -253,11 +263,14 @@ if (b.signup) { $("signup").href = b.signup; $("signup").hidden = false; }
 }
 // What changed since the last look, in words. "Just" only if the last look was a moment ago.
 function changes(old, now) {
-const recent = Date.now() - boardAt < 90000, was = new Map(old.hosts.map(h => [h.name, h.open]));
+const recent = Date.now() - boardAt < 90000, was = new Map(old.hosts.map(h => [h.name, stat(h)]));
 const mine = $("knockForm").hidden ? "" : chosen; // checkKnock already talks about that one
-const said = now.hosts.filter(h => h.name !== mine && h.open !== !!was.get(h.name))
-.map(h => h.name + "'s office " + (recent ? "just " + (h.open ? "opened" : "closed") : "is " + (h.open ? "open" : "closed") + " now") + ".");
-old.hosts.forEach(h => { if (h.open && !now.hosts.some(n => n.name === h.name)) said.push(h.name + "'s office " + (recent ? "just closed." : "is closed now.")); });
+const said = now.hosts.filter(h => h.name !== mine && stat(h) !== (was.get(h.name) || "closed"))
+.map(h => { const s = stat(h), before = was.get(h.name) || "closed";
+if (s === "welcome") return h.name + " is in a session and still welcoming.";
+if (s === "busy") return h.name + " is busy now.";
+return h.name + "'s office " + (recent && (s === "closed" || before === "closed") ? "just " + (s === "open" ? "opened" : "closed") : "is " + s + " now") + "."; });
+old.hosts.forEach(h => { if (stat(h) !== "closed" && !now.hosts.some(n => n.name === h.name)) said.push(h.name + "'s office " + (recent ? "just closed." : "is closed now.")); });
 return said.join(" ");
 }
 // If the office they're writing to closes, say so and keep what they typed.
@@ -266,7 +279,7 @@ if ($("knockForm").hidden || !chosen) return "";
 const open = b => b.hosts.some(h => h.name === chosen && h.open);
 if (open(old) === open(now)) return "";
 const text = open(now) ? chosen + "'s office is open again. You can send your knock."
-: chosen + "'s office just closed, so you can't knock right now. What you typed is still here, and this page will say so if they open again.";
+: chosen + (now.hosts.some(h => h.name === chosen && stat(h) === "busy") ? " is busy now" : "'s office just closed") + ", so you can't knock right now. What you typed is still here, and this page will say so if they open again.";
 set($("knockNote"), text);
 $("knockNote").hidden = false;
 return text;
@@ -306,8 +319,8 @@ if (a.status === "Approved") ding();
 }, () => {});
 }, 12000);
 }
-const count = board => { const n = board.hosts.filter(h => h.open).length;
-return !board.hosts.length ? "No offices have been added yet." : n === 0 ? "No offices are open right now." : n === 1 ? "1 office is open." : n + " offices are open."; };
+const count = board => { const n = board.hosts.filter(h => h.open).length, busy = board.hosts.filter(h => stat(h) === "busy").length;
+return !board.hosts.length ? "No offices have been added yet." : (n === 0 ? "No offices are open right now" : n === 1 ? "1 office is open" : n + " offices are open") + (busy ? ", and " + busy + (busy === 1 ? " is busy." : " are busy.") : "."); };
 const load = () => run(b => { take(b, true); set($("news"), count(b)); }, "getBoard", testCode);
 
 // ---- the list keeps itself up to date while the page is showing and somebody is using it
@@ -319,7 +332,7 @@ clearTimeout(ticker);
 if (!live || document.hidden || paused) return;
 if (Date.now() - lastUse > IDLE) {
 paused = true;
-set($("news"), "This list stopped updating because the page wasn't used for 30 minutes. Press Check who's open to start it again.");
+set($("news"), "This list stopped updating because the page wasn't used for 30 minutes. Press Update the list to start it again.");
 return;
 }
 ask("getBoard", [testCode]).then(b => {
@@ -369,7 +382,7 @@ say("Knocking…");
 sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); // so the answer can make a sound
 ask("knock", [chosen, $("name").value, $("email").value, $("about").value]).then(
 r => { say(r.say); waitFor(r.ticket); $("knockForm").hidden = true; $("about").value = ""; $("officesTitle").focus(); },
-e => { say(e.message); if (/just closed/.test(e.message)) ask("getBoard", [testCode]).then(b => take(b), () => {}); }); // their words stay in the form
+e => { say(e.message); if (/didn't go through/.test(e.message)) ask("getBoard", [testCode]).then(b => take(b), () => {}); }); // their words stay in the form
 };
 // ---- the doorbell: while a host's office is open and this page is up, look for knocks
 let sound, timer, mine = null, heard = new Set(), shown = "";
@@ -418,17 +431,19 @@ if (!r.knocks.length) { $("knocks").textContent = "Nobody's knocking right now."
 const fresh = r.knocks.filter(k => !heard.has(k.id));
 fresh.forEach(k => heard.add(k.id));
 if (fresh.length) { ding(); ringText(fresh.map(k => k.name).join(" and ") + (fresh.length > 1 ? " are" : " is") + " at your door."); }
-if (!r.open) { stop(); say("Your office is closed now."); load(); }
+if (r.status ? r.status === "closed" : !r.open) { stop(); say("Your office is closed now."); load(); }
 }
 const look = () => mine && ask("getMyKnocks", [mine.name, mine.pin]).then(r => mine && showKnocks(r), () => {});
 function stop() { clearInterval(timer); mine = null; shown = ""; $("myDoor").hidden = true; ringText(""); }
 $("testBell").onclick = ding;
 
-const toggle = open => { const who = { name: me.value, pin: $("pin").value };
+const toggle = status => { const open = status !== false, who = { name: me.value, pin: $("pin").value };
 if (open) { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } // the browser only allows sound after a press
 run(text => { say(text); load(); stop();
-if (open) { mine = who; $("myDoor").hidden = false; look(); timer = setInterval(look, 12000); } }, "setOpen", who.name, who.pin, open); };
+if (open) { mine = who; $("myDoor").hidden = false; look(); timer = setInterval(look, 12000); } }, "setOpen", who.name, who.pin, status); };
 $("openBtn").onclick = () => toggle(true);
+$("welcomeBtn").onclick = () => toggle("welcome");
+$("busyBtn").onclick = () => toggle("busy");
 $("closeBtn").onclick = () => toggle(false);
 
 // Nothing left to answer: take the buttons away and keep the reader's place on the heading.
