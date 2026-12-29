@@ -6,43 +6,53 @@
 <meta name="robots" content="noindex">
 <title>GV Office Hub</title>
 <style>
-/* Everything is in rem, so it grows with the phone's or browser's own text size. */
+/* Text follows the phone's or browser's own text size. Spacing is in px on purpose, so it doesn't swallow the screen.
+--adj is how much the browser enlarges text by itself (measured below); headings and buttons stop growing at a cap. */
 @supports (-webkit-touch-callout:none){html{font:-apple-system-body}}
-body{margin:0;background:#eef6fb;color:#14263d;font:1rem/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+body{margin:0;background:#eef6fb;color:#14263d;font:1rem/1.5 Verdana,sans-serif}
 @supports (-webkit-touch-callout:none){body{font-size:.95rem}}
-main{max-width:36rem;margin:auto;padding:.6rem .75rem}
-h1{background:#1f4e8c;color:#fff;border-radius:1.5rem 1.5rem .5rem .5rem;padding:.6rem .75rem;margin:0 0 .6rem;text-align:center;font-size:1.3rem;line-height:1.3}
-h2{font-size:1.15rem;margin:.9rem 0 .3rem}
-h3{font-size:1.05rem;margin:0}
-p{margin:.35rem 0}
-.quick{display:flex;flex-wrap:wrap;gap:.5rem}
-.quick button{flex:1 1 9rem;margin:0;background:#fff;color:#1f4e8c;border:2px solid #1f4e8c}
+main{max-width:min(36rem,100%);box-sizing:border-box;margin:auto;padding:16px 16px 40px}
+h1{background:#1f4e8c;color:#fff;border-radius:40px 40px 8px 8px;padding:20px 12px;margin:0 0 20px;text-align:center;font-size:min(1.6rem,calc(40px/var(--adj,1)));line-height:1.25}
+h2{font-size:min(1.35rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 12px}
+h3{font-size:min(1.15rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 8px}
+p{margin:12px 0}
+section+section,#officesTitle{margin-top:32px}
+button{font:inherit;font-weight:bold;font-size:min(1em,calc(32px/var(--adj,1)));line-height:1.3;display:block;width:100%;margin:16px 0 0;padding:10px 16px;border:2px solid transparent;border-radius:28px;background:#1f4e8c;color:#fff}
+input,textarea,select{box-sizing:border-box;width:100%;font:inherit;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.3;margin-top:6px;padding:8px;border:2px solid #1f4e8c;border-radius:8px}
+button,select,input{min-height:48px}
+label{display:block;margin-top:18px;font-weight:bold}
+.quick{display:grid;gap:14px}
+.quick button{margin:0;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .quick button[aria-expanded=true]{background:#1f4e8c;color:#fff}
-.panel{background:#fff;border:2px solid #1f4e8c;border-radius:.6rem;padding:.25rem .75rem .75rem;margin:.6rem 0}
-.door{background:#fff;border:3px solid #8a94a6;border-radius:1.5rem 1.5rem .5rem .5rem;padding:.6rem .9rem;margin:.6rem 0}
+.panel,#knockForm,#answer,#myDoor,#approve{background:#fff;border:2px solid #1f4e8c;border-radius:12px;padding:18px 16px 20px;margin:20px 0}
+.door{background:#fff;border:4px solid #8a94a6;border-radius:48px 48px 10px 10px;padding:20px;margin:20px 0}
 .door.open{border-color:#0f766e;background:#fffbe6}
-label{display:block;margin-top:.6rem;font-weight:bold}
-input,textarea,select{box-sizing:border-box;width:100%;font:inherit;padding:.4rem .5rem;border:2px solid #1f4e8c;border-radius:.5rem}
-button{font:inherit;font-weight:bold;margin:.5rem .5rem 0 0;padding:.4rem .9rem;border:2px solid transparent;border-radius:1.5rem;background:#1f4e8c;color:#fff}
-button,select,input{min-height:44px}
 a{color:#1f4e8c}
 :focus-visible{outline:4px solid #d97706;outline-offset:2px}
-#msg{font-weight:bold;position:sticky;bottom:0;background:#fde68a;padding:.4rem .6rem;border-radius:.5rem}
-#msg:empty{padding:0}
+.say{font-weight:bold;background:#fde68a;padding:10px 14px;border-radius:8px;margin:0 0 20px;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.4}
+#echo{margin:16px 0 0}
+.say:empty{padding:0;margin:0}
 #news:not(:empty){font-weight:bold;color:#0b5a53}
+#ring:not(:empty){font-weight:bold;font-size:min(1.15rem,calc(38px/var(--adj,1)));line-height:1.35;background:#fff;border:4px solid #b45309;border-radius:8px;padding:12px;margin:0 0 20px}
 [hidden]{display:none!important}
-p,h2,h3{overflow-wrap:anywhere}
-select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:2.5rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .8rem center/14px}
+p,h1,h2,h3,label,button{overflow-wrap:anywhere}
+select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/14px}
 @media (forced-colors:active){select{-webkit-appearance:auto;appearance:auto;background-image:none}.quick button[aria-expanded=true]{border-width:4px}}
-html{scroll-padding-bottom:6rem}
-#ring:not(:empty){font-weight:bold;font-size:1.1rem;background:#fff;border:4px solid #b45309;border-radius:.5rem;padding:.6rem}
-@media (min-width:44rem){body{font-size:1.125rem;font-family:Verdana,sans-serif}main{padding:1rem}h1{font-size:2rem;padding:1.25rem 1rem;border-radius:2.5rem 2.5rem .5rem .5rem}h2{font-size:1.5rem}h3{font-size:1.2rem}.door{padding:1rem 1.25rem}}
-@media (max-height:480px){#msg{position:static}html{scroll-padding-bottom:0}}
+@media (min-width:44rem){body{font-size:1.125rem}h1{font-size:min(2rem,calc(64px/var(--adj,1)));padding:27px 16px}h2{font-size:min(1.5rem,calc(56px/var(--adj,1)))}.quick{grid-template-columns:1fr 1fr}button{display:inline-block;width:auto;margin-right:9px}.quick button{width:100%}}
+/* Big text: the words get the width, the gaps stay. */
+.big main{padding:10px 10px 40px}
+.big body{line-height:1.35}
+.big h1{border-radius:16px 16px 8px 8px;padding:10px 6px}
+.big .quick{grid-template-columns:1fr}
+.big button{display:block;width:100%;margin-right:0;border-radius:16px;padding:10px}
+.big .door,.big .panel,.big #knockForm,.big #answer,.big #myDoor,.big #approve{border-width:3px;border-radius:16px 16px 8px 8px;padding:12px 8px 16px}
+#probe{position:absolute;left:-999px;top:0;visibility:hidden;white-space:nowrap;font:16px Arial,sans-serif}
 </style>
 </head>
 <body>
 <main>
   <h1>GV Office Hub</h1>
+<p id="msg" class="say" role="status"></p>
 
   <section id="answer" hidden>
     <h2 id="answerTitle" tabindex="-1">Someone's knocking</h2>
@@ -110,15 +120,46 @@ html{scroll-padding-bottom:6rem}
 </form>
 </section>
 
-<p id="msg" role="status"></p>
 </main>
+<span id="probe" aria-hidden="true">Office hours office hours</span>
 <script>
 const $ = id => document.getElementById(id);
 const API = "https://script.google.com/macros/s/AKfycbzVbuFSc3rqt4-51BaBysou8j7N6f4WHVjYfndPXHjRJKDIzbfvAIiFcgcKO1sop6We/exec?hub=1"; // the script's web address
 const knockId = new URLSearchParams(location.search).get("knock") || "";
 let chosen = "";
 
-const say = text => $("msg").textContent = text;
+// ---- fit the page to the text size this phone or browser really uses
+const probe = $("probe"), ruler = document.createElement("canvas").getContext("2d");
+function fit() {
+ruler.font = "16px Arial,sans-serif";
+let adj = probe.getBoundingClientRect().width / ruler.measureText(probe.textContent).width;
+if (!(adj > 1.05)) adj = 1; // some browsers enlarge the text without telling the page
+const root = document.documentElement;
+root.style.fontSize = "";
+if (adj > 1 && parseFloat(getComputedStyle(root).fontSize) > 20) root.style.fontSize = "17px"; // never enlarge twice
+root.style.setProperty("--adj", adj);
+root.classList.toggle("big", parseFloat(getComputedStyle(document.body).fontSize) * adj > 26);
+settle();
+}
+// The message has its own place at the top and never covers anything. When that's off the screen, a copy for the eyes
+// goes next to the button that was pressed (screen readers already heard the real one).
+let pressed = null;
+addEventListener("click", e => { const b = e.target.closest("button"); if (b) pressed = b; }, true);
+function settle() {
+const m = $("msg"), tall = window.visualViewport ? visualViewport.height : innerHeight;
+if ($("echo")) $("echo").remove();
+if (!m.textContent || !pressed || !pressed.offsetParent) return;
+const at = m.getBoundingClientRect();
+if (at.top >= 0 && at.bottom <= tall) return;
+const copy = document.createElement("p");
+copy.id = "echo"; copy.className = "say"; copy.setAttribute("aria-hidden", "true"); copy.textContent = m.textContent;
+pressed.after(copy);
+}
+const say = text => { $("msg").textContent = text; settle(); };
+fit();
+addEventListener("resize", fit);
+new ResizeObserver(fit).observe(probe);
+
 async function ask(fn, args) {
 let r;
 try { r = await (await fetch(API, { method: "POST", body: JSON.stringify({ fn: fn, args: args }) })).json(); }
@@ -183,8 +224,7 @@ $("doors").insertBefore(d.box, next ? next.box : null);
 }
 drawDoor(doors.get(h.name), h);
 });
-$("none").hidden = names.length > 0;
-if (!names.length) set($("none"), "No offices have been added yet.");
+$("none").hidden = true; // from here on the line above the list says it
 if ([...$("me").options].map(o => o.value).join("\n") !== names.join("\n")) {
 const picked = $("me").value;
 $("me").replaceChildren(...names.map(n => el("option", n)));
@@ -218,10 +258,7 @@ function take(b, quiet) {
 const old = board, words = old && !quiet ? [checkKnock(old, b), changes(old, b)].filter(Boolean).join(" ") : "";
 if (!old || JSON.stringify(old) !== JSON.stringify(b)) show(b);
 board = b; boardAt = Date.now();
-if (words) {
-set($("news"), words);
-if (/^(No|\d+) offices? (is|are) open|^List updated/.test($("msg").textContent)) say(""); // that count is old now
-}
+if (words) set($("news"), words + (b.hosts.length ? "" : " There aren't any offices on the list right now."));
 return words;
 }
 // ---- after knocking: wait for the answer right here
@@ -251,14 +288,14 @@ if (a.status === "Approved") ding();
 }, 12000);
 }
 const count = board => { const n = board.hosts.filter(h => h.open).length;
-return n === 0 ? "No offices are open right now." : n === 1 ? "1 office is open." : n + " offices are open."; };
-const load = first => run(b => { take(b, true); if (first === true) say(count(b)); }, "getBoard", testCode);
+return !board.hosts.length ? "No offices have been added yet." : n === 0 ? "No offices are open right now." : n === 1 ? "1 office is open." : n + " offices are open."; };
+const load = first => run(b => { take(b, true); if (first === true) set($("news"), count(b)); }, "getBoard", testCode);
 
 // ---- the list keeps itself up to date while the page is showing and somebody is using it
 const EVERY = 25000, IDLE = 30 * 60000;
 let live = false, ticker, lastUse = Date.now(), paused = false, misses = 0;
 function later() { clearTimeout(ticker); if (live && !document.hidden && !paused) ticker = setTimeout(tick, EVERY); }
-function tick() {
+function tick(back) {
 clearTimeout(ticker);
 if (!live || document.hidden || paused) return;
 if (Date.now() - lastUse > IDLE) {
@@ -267,14 +304,14 @@ set($("news"), "This list stopped updating because the page wasn't used for 30 m
 return;
 }
 ask("getBoard", [testCode]).then(b => {
-if (misses >= 3) set($("news"), "The list is up to date again.");
+const again = misses >= 3 || back === true;
 misses = 0;
-take(b);
+if (!take(b) && again) set($("news"), "The list is up to date again. " + count(b));
 }, () => { if (++misses === 3) set($("news"), "Can't reach the office hub right now, so this list may be out of date. It'll keep trying."); }).then(later);
 }
 function used() {
 lastUse = Date.now();
-if (paused) { paused = false; set($("news"), ""); tick(); }
+if (paused) { paused = false; tick(true); }
 }
 ["pointerdown", "keydown", "focusin", "scroll"].forEach(k => addEventListener(k, used, { passive: true, capture: true }));
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(ticker); else { used(); tick(); } });
@@ -286,7 +323,7 @@ panels.forEach(([b, p]) => { const on = b === btn && open; $(b).setAttribute("ar
 }
 panels.forEach(([b, p, t]) => $(b).onclick = () => { const open = $(p).hidden; panel(b, open); if (open) $(t).focus(); });
 
-$("refresh").onclick = () => { say("Checking…"); run(b => { set($("news"), ""); take(b, true); say("List updated. " + count(b)); later(); }, "getBoard", testCode); };
+$("refresh").onclick = () => ask("getBoard", [testCode]).then(b => { misses = 0; take(b, true); $("news").textContent = "List updated. " + count(b); later(); }, e => say(e.message));
 $("knockForm").onsubmit = e => {
 e.preventDefault();
 say("Knocking…");
