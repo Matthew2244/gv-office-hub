@@ -42,6 +42,22 @@ button.back{margin:0 0 20px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .door.painted :focus-visible{outline-color:var(--ink);outline-offset:3px}
 .lintel{margin:-8px -8px 12px;padding:4px;text-align:center;font-size:min(1.7rem,calc(44px/var(--adj,1)));line-height:1.3;letter-spacing:.35em;text-indent:.35em;min-height:1.3em;overflow:hidden}
 .big .lintel{margin:0 0 8px;padding:4px 0;letter-spacing:.15em;text-indent:.15em}
+/* The desk: what's on it, then the desk itself. For the eyes only, the words under it say the same thing. */
+.desk{margin:16px 0 8px;text-align:center}
+.desk .things{font-size:min(2.2rem,calc(56px/var(--adj,1)));line-height:1.3;letter-spacing:.15em;text-indent:.15em}
+.desk .wood{height:26px;background:var(--wood);border:2px solid #14263d;border-radius:6px}
+.desk .legs{height:34px;margin:0 9%;border:solid #14263d;border-width:0 12px}
+.note{border-left:6px solid #1f4e8c;padding:4px 0 4px 12px;white-space:pre-line}
+.part{margin-top:32px;padding-top:20px;border-top:2px solid #1f4e8c}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{border-bottom:1px solid #8a94a6;padding:10px 0 14px}
+.todo label{margin:0;font-weight:normal}
+.todo input:checked+span{text-decoration:line-through}
+.todo button{margin-top:8px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
+fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}
+legend{font-weight:bold;padding:0}
+fieldset .tick{margin:0;font-weight:normal}
+#kNotes{min-height:12em}
 a{color:#1f4e8c}
 :focus-visible{outline:4px solid #d97706;outline-offset:2px}
 .say{font-weight:bold;background:#fde68a;padding:10px 14px;border-radius:8px;margin:0 0 20px;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.4}
@@ -97,6 +113,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <div id="hostsPanel" hidden>
 <div class="quick">
 <button id="staffBtn" aria-expanded="false" aria-controls="staffPanel">Set my office status</button>
+<button id="deskBtn" aria-expanded="false" aria-controls="deskPanel">My desk</button>
 <button id="signBtn" aria-expanded="false" aria-controls="signPanel">Sign up to be a host</button>
 <button id="decoBtn" aria-expanded="false" aria-controls="decoPanel">Decorate my door</button>
 <button id="editBtn" aria-expanded="false" aria-controls="editPanel">Update my office</button>
@@ -114,6 +131,12 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <button id="closeBtn">Close my office</button>
 <button id="testBell">Try the doorbell</button>
 </div>
+</div>
+<div id="deskPanel" class="panel" hidden>
+<button type="button" class="back">Back to the main page</button>
+<h2 id="deskTitle" tabindex="-1">My desk</h2>
+<p id="deskNone" hidden>There aren't any hosts on the list yet. Once you're approved, your desk will be here.</p>
+<div id="deskSpot"></div>
 </div>
 <div id="decoPanel" class="panel" hidden>
 <button type="button" class="back">Back to the main page</button>
@@ -176,6 +199,44 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <label for="dPin">Your PIN</label><input id="dPin" type="password" inputmode="numeric" autocomplete="off" required aria-invalid="false">
 <button>Save my door</button>
 </form>
+</template>
+<template id="deskForm">
+<form id="kOpen">
+<p>Your to-do list, your notebook, and the desk people see when you let them in.</p>
+<label for="kWho">Your name</label><select id="kWho"></select>
+<label for="kPin">Your PIN</label><input id="kPin" type="password" inputmode="numeric" autocomplete="off" required aria-invalid="false">
+<button>Open my desk</button>
+</form>
+<div id="kDesk" hidden>
+<h3 id="kName" tabindex="-1"></h3>
+<p>People who knock never see your to-do list or your notebook. They're saved in the office records, which Liz and Matthew can open, so please don't keep passwords here.</p>
+<div class="part">
+<h3 id="kTodoTitle">To-do list</h3>
+<p id="kCount"></p>
+<ul id="kList" class="todo" role="list" aria-labelledby="kTodoTitle"></ul>
+<form id="kAdd">
+<label for="kNew">Something to do</label><input id="kNew" maxlength="200" autocomplete="off" required aria-invalid="false">
+<button>Add it to my list</button>
+</form>
+</div>
+<div class="part">
+<h3 id="kNotesTitle">Notebook</h3>
+<form id="kBook">
+<label for="kNotes">Your notes</label><textarea id="kNotes" maxlength="10000"></textarea>
+<button>Save my notebook</button>
+</form>
+</div>
+<div class="part">
+<h3>The desk people see</h3>
+<form id="kSet">
+<label for="kTop">Your desk</label><select id="kTop"></select>
+<fieldset><legend>What's on it? Pick up to 6.</legend><div id="kThings"></div></fieldset>
+<label for="kNote">Welcome note (optional)</label><textarea id="kNote" maxlength="300"></textarea>
+<div id="kLook"></div>
+<button>Save my desk</button>
+</form>
+</div>
+</div>
 </template>
 <template id="editForm">
 <form id="eOpen">
@@ -391,6 +452,12 @@ box.append(el("h2", a.status === "Approved" ? "Come on in!" : "Not right now"));
 if (a.status === "Approved") {
 box.append(el("p", a.host + " is ready for you."));
 if (/^https:\/\//i.test(a.link)) { const j = el("a", "Join " + a.host + "'s meeting"); j.href = a.link; const p = el("p", ""); p.append(j); box.append(p); }
+const desk = knownDesk(a.desk);
+if (desk) {
+box.append(el("h3", a.host + "'s desk"));
+if (desk.note) { const n = el("p", desk.note); n.className = "note"; box.append(n); }
+box.append(drawDesk(desk), el("p", deskWords(desk)));
+}
 } else box.append(el("p", a.host + " can't see you right now. You can try again later."));
 box.append(back);
 $("home").before(box);
@@ -447,10 +514,12 @@ $("hostsBtn").focus();
 document.addEventListener("click", e => { if (e.target.closest(".back")) goBack(); });
 
 // ---- the Hosts button, and the two buttons inside it
-const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"], ["decoBtn", "decoPanel", "decoTitle"], ["editBtn", "editPanel", "editTitle"]];
+const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"], ["deskBtn", "deskPanel", "deskTitle"], ["decoBtn", "decoPanel", "decoTitle"], ["editBtn", "editPanel", "editTitle"]];
 function panel(btn, open) {
 panels.forEach(([b, p]) => { const on = b === btn && open; $(b).setAttribute("aria-expanded", on); $(p).hidden = !on; });
 if (btn === "decoBtn" && open) decorate(); else $("decoSpot").replaceChildren(); // out of the page while closed, like the name picker
+leaveDesk();
+if (btn === "deskBtn" && open) myDesk(); else $("deskSpot").replaceChildren();
 if (btn === "editBtn" && open) edit(); else $("editSpot").replaceChildren();
 if (btn === "staffBtn" && open) meSpot.replaceWith(me); else if (me.isConnected) me.replaceWith(meSpot);
 }
@@ -460,13 +529,106 @@ panels.forEach(([b, p, t]) => $(b).onclick = () => { const open = $(p).hidden; p
 // ---- Decorate my door. Optional: a door nobody decorated looks and rings the way it always did.
 function fillWho() {
 const names = latest.map(h => h.name);
-["deco", "edit"].forEach(k => { $(k + "None").hidden = names.length > 0; $(k + "Spot").hidden = !names.length; });
-[$("dWho"), $("eWho")].forEach(who => {
+["desk", "deco", "edit"].forEach(k => { $(k + "None").hidden = names.length > 0; $(k + "Spot").hidden = !names.length; });
+[$("dWho"), $("eWho"), $("kWho")].forEach(who => {
 if (!who || [...who.options].map(o => o.value).join("\n") === names.join("\n")) return;
 const picked = who.value;
 who.replaceChildren(...names.map(n => el("option", n)));
 if (names.includes(picked)) who.value = picked;
 });
+}
+// ---- My desk: a to-do list and a notebook for the host, and the desk people see once they're let in
+const TOPS = { oak: ["Oak", "#b98046"], walnut: ["Walnut", "#5c3a21"], cherry: ["Cherry wood", "#8c3b2a"], white: ["White", "#f7f4ee"], black: ["Black", "#22252b"], pink: ["Pink", "#f58cc0"], blue: ["Blue", "#1f4e8c"], purple: ["Purple", "#6b3fa0"] };
+const THINGS = { lamp: ["Lamp", "💡", "a lamp"], flowers: ["Flowers", "💐", "flowers"], plant: ["Plant", "🪴", "a plant"], coffee: ["Coffee", "☕", "a cup of coffee"], tea: ["Tea", "🫖", "a pot of tea"], books: ["Books", "📚", "books"], photo: ["Picture frame", "🖼️", "a picture frame"], piano: ["Little piano", "🎹", "a little piano"], microphone: ["Microphone", "🎤", "a microphone"], headphones: ["Headphones", "🎧", "headphones"], candle: ["Candle", "🕯️", "a candle"], candy: ["Candy", "🍬", "candy"], teddy: ["Teddy bear", "🧸", "a teddy bear"], globe: ["Globe", "🌍", "a globe"] };
+const knownDesk = d => d && TOPS[d.top] && Array.isArray(d.things) ? { top: d.top, things: d.things.filter(t => THINGS[t]), note: String(d.note || "") } : null;
+function deskWords(d) {
+const on = d.things.map(t => THINGS[t][2]), last = on.pop();
+return TOPS[d.top][0] + " desk" + (last ? " with " + (on.length ? on.join(", ") + " and " : "") + last : "") + ".";
+}
+function drawDesk(d) {
+const pic = el("div", ""), things = el("div", d.things.map(t => THINGS[t][1]).join("")), wood = el("div", ""), legs = el("div", "");
+pic.className = "desk"; pic.setAttribute("aria-hidden", "true");
+things.className = "things"; wood.className = "wood"; legs.className = "legs";
+wood.style.setProperty("--wood", TOPS[d.top][1]);
+pic.append(things, wood, legs);
+return pic;
+}
+let work = null; // the open desk: { who, pin, notes and todo as last saved }
+const unsaved = {}; // notes that couldn't be saved, by host, so closing the desk never loses them
+const dirty = () => work && $("kNotes") && $("kNotes").value !== work.notes;
+function saveNotes(w, text) {
+return ask("saveWork", [w.who, w.pin, "notes", text, w.notes]).then(kept => { w.notes = kept; delete unsaved[w.who]; }, e => { unsaved[w.who] = text; throw e; });
+}
+function leaveDesk() {
+if (dirty()) { const w = work; saveNotes(w, $("kNotes").value).then(() => say("Your notebook was saved."), e => say("Your last notes aren't saved yet. " + e.message + " Open your desk again to get them back.")); }
+work = null;
+}
+addEventListener("beforeunload", e => { if (dirty() || Object.keys(unsaved).length) { e.preventDefault(); e.returnValue = ""; } });
+function myDesk() {
+$("deskSpot").replaceChildren($("deskForm").content.cloneNode(true));
+fillWho();
+if (mine) $("kWho").value = mine.name;
+$("kOpen").onsubmit = e => {
+e.preventDefault();
+const who = $("kWho").value, pin = $("kPin").value, spot = $("kDesk");
+say("Opening your desk…");
+run(o => {
+if ($("kDesk") !== spot || !spot.hidden) return; // they went back, or pressed twice
+work = { who: who, pin: pin, notes: o.notes, todo: o.todo };
+$("kOpen").hidden = true; spot.hidden = false;
+set($("kName"), who + "'s desk");
+const lost = unsaved[who];
+$("kNotes").value = lost === undefined ? o.notes : lost;
+say(lost === undefined || lost === o.notes ? "" : "The notes you hadn't saved are back in your notebook. " + (o.notes ? "Saving replaces what was there before." : "Save them when you're ready."));
+todoList(work); deskPicker(o.desk);
+$("kName").focus();
+}, "getDesk", who, pin);
+};
+}
+function todoList(w) {
+let list = w.todo.map(t => ({ ...t })), line = Promise.resolve();
+const tell = () => { const left = list.filter(t => !t.done).length; set($("kCount"), !list.length ? "Nothing on your list yet." : (left ? left + (left === 1 ? " thing" : " things") + " to do" : "Everything's done") + (left < list.length && left ? ", " + (list.length - left) + " done." : ".")); };
+// one save at a time, in order. If one fails, the list goes back to what's really saved.
+const save = (words, failed) => { const now = list.map(t => ({ ...t })); tell();
+line = line.then(() => ask("saveWork", [w.who, w.pin, "todo", now, w.todo])).then(kept => { w.todo = kept; if (work === w) say(words); },
+e => { if (work !== w) return; list = w.todo.map(t => ({ ...t })); draw(); if (failed) failed(); say(e.message + (/somewhere else/.test(e.message) ? " Go back and open your desk again to see the newest list." : "")); }); };
+const draw = () => { tell(); $("kList").replaceChildren(...list.map(row)); };
+function row(t) {
+const li = el("li", ""), label = el("label", ""), box = el("input", ""), gone = el("button", "Remove "), what = el("span", t.text);
+box.type = "checkbox"; box.checked = t.done; label.className = "tick"; label.append(box, what);
+gone.type = "button"; const name = el("span", t.text); gone.append(name);
+box.onchange = () => { t.done = box.checked; save(t.done ? "Done: " + t.text : "Back on your list: " + t.text); };
+gone.onclick = () => { const next = li.nextElementSibling || li.previousElementSibling; list = list.filter(x => x !== t); li.remove(); (next ? next.querySelector("input") : $("kNew")).focus(); save("Removed: " + t.text); };
+li.append(label, gone);
+return li;
+}
+draw();
+$("kAdd").onsubmit = e => {
+e.preventDefault();
+const text = $("kNew").value.trim();
+if (!text) return;
+const t = { text: text, done: false };
+list.push(t); $("kList").append(row(t)); $("kNew").value = ""; $("kNew").focus();
+save("Added: " + text, () => { if ($("kNew") && !$("kNew").value) $("kNew").value = text; });
+};
+$("kBook").onsubmit = e => {
+e.preventDefault();
+say("Saving…");
+saveNotes(w, $("kNotes").value).then(() => { if (work === w) say("Your notebook is saved."); }, e => say(e.message + (/somewhere else/.test(e.message) ? " Your notes are still here. Copy them, then go back and open your desk again to see the newest ones." : " Your notes are still here.")));
+};
+}
+function deskPicker(d) {
+const w = work;
+d = knownDesk(d) || { top: "oak", things: [], note: "" };
+$("kTop").replaceChildren(...Object.keys(TOPS).map(k => { const o = el("option", TOPS[k][0]); o.value = k; return o; }));
+$("kTop").value = d.top; $("kNote").value = d.note;
+$("kThings").replaceChildren(...Object.keys(THINGS).map(k => { const label = el("label", ""), box = el("input", ""); box.type = "checkbox"; box.value = k; box.checked = d.things.includes(k); label.className = "tick"; label.append(box, THINGS[k][0]); return label; }));
+const now = () => ({ top: $("kTop").value, things: [...$("kThings").querySelectorAll(":checked")].map(x => x.value), note: $("kNote").value });
+const look = () => $("kLook").replaceChildren(drawDesk(now()), el("p", deskWords(now())));
+look();
+$("kTop").onchange = look;
+$("kThings").onchange = e => { if (now().things.length > 6) { e.target.checked = false; say("Your desk holds up to 6 things. Take something off first."); } look(); };
+$("kSet").onsubmit = e => { e.preventDefault(); const n = now(); say("Setting up your desk…"); run(say, "setDesk", w.who, w.pin, n.top, n.things, n.note); };
 }
 // ---- Update my office: name and PIN first, then their details come up filled in.
 function edit() {
