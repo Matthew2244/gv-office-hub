@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>GV Office Hub</title>
+<title>Knock Knock, Office Hub</title>
 <style>
 /* Text follows the phone's or browser's own text size. Spacing is in px on purpose, so it doesn't swallow the screen.
 --adj is how much the browser enlarges text by itself (measured below); headings and buttons stop growing at a cap. */
@@ -13,6 +13,7 @@ body{margin:0;background:#eef6fb;color:#14263d;font:1rem/1.5 Verdana,sans-serif}
 @supports (-webkit-touch-callout:none){body{font-size:.95rem}}
 main{max-width:min(36rem,100%);box-sizing:border-box;margin:auto;padding:16px 16px 40px}
 h1{background:#1f4e8c;color:#fff;border-radius:40px 40px 8px 8px;padding:20px 12px;margin:0 0 20px;text-align:center;font-size:min(1.6rem,calc(40px/var(--adj,1)));line-height:1.25}
+h1 span{display:block;font-size:.65em;font-weight:normal}
 h2{font-size:min(1.35rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 12px}
 h3{font-size:min(1.15rem,calc(40px/var(--adj,1)));line-height:1.3;margin:0 0 8px}
 p{margin:12px 0}
@@ -23,6 +24,8 @@ button{font:inherit;font-weight:bold;font-size:min(1em,calc(32px/var(--adj,1)));
 input,textarea,select{box-sizing:border-box;width:100%;font:inherit;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.3;margin-top:6px;padding:8px;border:2px solid #1f4e8c;border-radius:8px}
 button,select,input{min-height:48px}
 label{display:block;margin-top:18px;font-weight:bold}
+.tick{display:flex;align-items:center;gap:12px;min-height:48px}
+.tick input{width:28px;height:28px;min-height:0;margin:0;padding:0;flex:none}
 #hostsBtn{margin:0;width:100%}
 button.back{margin:0 0 20px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .quick{display:grid;gap:14px;margin-top:16px}
@@ -32,6 +35,9 @@ button.back{margin:0 0 20px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .door{background:#fff;border:4px solid #8a94a6;border-radius:48px 48px 10px 10px;padding:20px;margin:20px 0}
 .door.open{border-color:#0f766e;background:#fffbe6}
 .door.busy{border-color:#b45309;background:#fff7ed}
+/* A decorated door: its color goes across the top, words stay dark on a light background. */
+.lintel{margin:-20px -20px 16px;padding:12px 8px;border-radius:43px 43px 0 0;background:var(--paint);text-align:center;font-size:min(1.7rem,calc(44px/var(--adj,1)));line-height:1.3;letter-spacing:.35em;text-indent:.35em;min-height:1.3em;overflow:hidden}
+.big .lintel{margin:-12px -8px 12px;padding:8px 4px;border-radius:12px 12px 0 0;letter-spacing:.15em;text-indent:.15em}
 a{color:#1f4e8c}
 :focus-visible{outline:4px solid #d97706;outline-offset:2px}
 .say{font-weight:bold;background:#fde68a;padding:10px 14px;border-radius:8px;margin:0 0 20px;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.4}
@@ -58,7 +64,7 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 </head>
 <body>
 <main>
-  <h1>GV Office Hub</h1>
+  <h1>Knock Knock <span>Office Hub</span></h1>
 <p id="msg" class="say" role="status"></p>
 
   <section id="answer" hidden>
@@ -88,6 +94,8 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <div class="quick">
 <button id="staffBtn" aria-expanded="false" aria-controls="staffPanel">Set my office status</button>
 <button id="signBtn" aria-expanded="false" aria-controls="signPanel">Sign up to be a host</button>
+<button id="decoBtn" aria-expanded="false" aria-controls="decoPanel">Decorate my door</button>
+<button id="editBtn" hidden aria-expanded="false" aria-controls="editPanel">Update my office</button>
 </div>
 <div id="staffPanel" class="panel" hidden>
 <button type="button" class="back">Back to the main page</button>
@@ -102,6 +110,18 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 <button id="closeBtn">Close my office</button>
 <button id="testBell">Try the doorbell</button>
 </div>
+</div>
+<div id="decoPanel" class="panel" hidden>
+<button type="button" class="back">Back to the main page</button>
+<h2 id="decoTitle" tabindex="-1">Decorate my door</h2>
+<p id="decoNone" hidden>There aren't any hosts on the list yet. Once you're approved, you can decorate your door here.</p>
+<div id="decoSpot"></div>
+</div>
+<div id="editPanel" class="panel" hidden>
+<button type="button" class="back">Back to the main page</button>
+<h2 id="editTitle" tabindex="-1">Update my office</h2>
+<p id="editNone" hidden>There aren't any hosts on the list yet. Once you're approved, you can change your details here.</p>
+<div id="editSpot"></div>
 </div>
 <div id="signPanel" class="panel" hidden>
 <button type="button" class="back">Back to the main page</button>
@@ -141,6 +161,36 @@ select{-webkit-appearance:none;appearance:none;color:#14263d;padding-right:36px;
 </section>
 
 </main>
+<template id="decoForm">
+<form>
+<label for="dWho">Your name</label><select id="dWho"></select>
+<label for="dColor">Door color</label><select id="dColor"></select>
+<label for="dDeco">Decoration</label><select id="dDeco"></select>
+<label for="dSound">Knock sound</label><select id="dSound"></select>
+<button type="button" id="dHear">Hear this knock</button>
+<div id="dDoor" class="door"></div>
+<label for="dPin">Your PIN</label><input id="dPin" type="password" inputmode="numeric" autocomplete="off" required aria-invalid="false">
+<button>Save my door</button>
+</form>
+</template>
+<template id="editForm">
+<form id="eOpen">
+<label for="eWho">Your name</label><select id="eWho"></select>
+<label for="ePin">Your PIN</label><input id="ePin" type="password" inputmode="numeric" autocomplete="off" required aria-invalid="false">
+<button>Show my details</button>
+</form>
+<form id="eSave" hidden>
+<h3 id="eName" tabindex="-1"></h3>
+<label for="eHelps">What do you help with?</label><input id="eHelps" maxlength="200" required aria-invalid="false">
+<label for="eEmail">Email for your knocks</label><input id="eEmail" type="email" autocomplete="email" required aria-invalid="false">
+<label for="eLink">Your meeting link, like Zoom</label><input id="eLink" type="url" placeholder="https://" required aria-invalid="false">
+<label for="eNew">New PIN, 4 to 8 numbers (leave blank to keep yours)</label><input id="eNew" type="password" inputmode="numeric" pattern="[0-9]{4,8}" title="4 to 8 numbers" autocomplete="new-password">
+<label for="eNew2">Type your new PIN again</label><input id="eNew2" type="password" inputmode="numeric" autocomplete="new-password">
+<label for="ePush" id="ePushLabel"></label><input id="ePush" maxlength="30" pattern="[A-Za-z0-9]{30}" title="30 letters and numbers, from the Pushover app or website" autocomplete="off">
+<label for="eNoPush" id="eNoPushLabel" class="tick"><input id="eNoPush" type="checkbox"> Stop my Pushover alerts</label>
+<button>Save my changes</button>
+</form>
+</template>
 <span id="probe" aria-hidden="true">Office hours office hours</span>
 <script>
 const $ = id => document.getElementById(id);
@@ -202,21 +252,40 @@ return node;
 let board = null, boardAt = 0;
 const testCode = new URLSearchParams(location.search).get("test") || "";
 const doors = new Map();
+let latest = []; // the hosts from the last look
 const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 // Open and Still welcoming can be knocked on. Busy and Closed can't.
 const WORDS = { open: "open", welcome: "still welcoming", busy: "busy", closed: "closed" };
 const stat = h => h && WORDS[h.status] ? h.status : h && h.open ? "open" : "closed";
+// Decorated doors: [what it's called, the paint] and [what it's called, the pictures]
+const PAINT = { blue: ["Blue", "#1f4e8c"], red: ["Red", "#b3261e"], green: ["Green", "#1b7a3d"], purple: ["Purple", "#6b3fa0"], pink: ["Pink", "#d6478f"], orange: ["Orange", "#d9660b"], teal: ["Teal", "#0f766e"], gold: ["Gold", "#e0ab2b"] };
+const DECO = { none: ["No decoration", ""], notes: ["Music notes", "🎵🎶🎵"], flowers: ["Flowers", "🌸🌼🌸"], stars: ["Stars", "⭐🌟⭐"], hearts: ["Hearts", "💛💜💛"], butterflies: ["Butterflies", "🦋🌿🦋"], sunshine: ["Sunshine", "🌻🌞🌻"], piano: ["Piano", "🎶🎹🎶"], microphone: ["Microphone", "✨🎤✨"], snowflakes: ["Snowflakes", "❄️⛄❄️"] };
+const KNOCKS = { doorbell: "Doorbell", knock: "Knock on wood", haircut: "Shave and a haircut", piano: "Piano", harp: "Harp", claps: "Church claps", organ: "Organ", choir: "Choir" };
+const doorWords = d => PAINT[d.color][0] + " door" + (d.deco === "none" ? "" : " with " + (/^(piano|microphone)$/.test(d.deco) ? "a " : "") + DECO[d.deco][0].toLowerCase());
+const known = d => d && PAINT[d.color] && DECO[d.deco] ? d : null;
+// The colored top is for the eyes, the words say the same thing.
+function paint(box, d) {
+let top = box.querySelector(".lintel");
+if (!d) { if (top) top.remove(); return; }
+if (!top) { top = el("div", ""); top.className = "lintel"; top.setAttribute("aria-hidden", "true"); box.prepend(top); }
+top.style.setProperty("--paint", PAINT[d.color][1]);
+set(top, DECO[d.deco][1]);
+}
 function makeDoor(name) {
 const box = el("div", ""), title = el("h3", ""), about = el("p", "");
 title.tabIndex = -1;
-const more = el("p", "");
-box.append(title, about, more);
-return { box: box, title: title, about: about, more: more, knock: null };
+const more = el("p", ""), look = el("p", "");
+box.append(title, look, about, more);
+return { box: box, title: title, look: look, about: about, more: more, knock: null };
 }
 function drawDoor(d, h) {
 const s = stat(h);
 d.box.className = "door" + (h.open ? " open" : s === "busy" ? " busy" : "");
 set(d.title, h.name + ": " + WORDS[s]);
+const deco = known(h.door);
+paint(d.box, deco);
+set(d.look, deco ? doorWords(deco) + "." : "");
+d.look.hidden = !deco;
 set(d.about, "Helps with: " + h.helps);
 set(d.more, s === "welcome" ? "In a session, and anyone can come. Knock to join." : s === "busy" ? "In a session right now, so no knocks for the moment." : "");
 d.more.hidden = !d.more.textContent;
@@ -237,6 +306,7 @@ d.knock = null;
 }
 }
 function show(b) {
+latest = b.hosts;
 const names = b.hosts.map(h => h.name);
 doors.forEach((d, name) => {
 if (names.includes(name)) return;
@@ -259,6 +329,7 @@ const picked = me.value;
 me.replaceChildren(...names.map(n => el("option", n)));
 if (names.includes(picked)) me.value = picked;
 }
+fillWho();
 $("noHosts").hidden = names.length > 0;
 $("staffForm").hidden = !names.length;
 if (b.signup) { $("signup").href = b.signup; $("signup").hidden = false; }
@@ -369,13 +440,78 @@ $("hostsBtn").focus();
 document.addEventListener("click", e => { if (e.target.closest(".back")) goBack(); });
 
 // ---- the Hosts button, and the two buttons inside it
-const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"]];
+const panels = [["staffBtn", "staffPanel", "staffTitle"], ["signBtn", "signPanel", "signTitle"], ["decoBtn", "decoPanel", "decoTitle"], ["editBtn", "editPanel", "editTitle"]];
 function panel(btn, open) {
 panels.forEach(([b, p]) => { const on = b === btn && open; $(b).setAttribute("aria-expanded", on); $(p).hidden = !on; });
+if (btn === "decoBtn" && open) decorate(); else $("decoSpot").replaceChildren(); // out of the page while closed, like the name picker
+if (btn === "editBtn" && open) edit(); else $("editSpot").replaceChildren();
 if (btn === "staffBtn" && open) meSpot.replaceWith(me); else if (me.isConnected) me.replaceWith(meSpot);
 }
 $("hostsBtn").onclick = () => { const open = $("hostsPanel").hidden; $("hostsPanel").hidden = !open; $("hostsBtn").setAttribute("aria-expanded", open); if (!open) panel("", false); };
 panels.forEach(([b, p, t]) => $(b).onclick = () => { const open = $(p).hidden; panel(b, open); if (open) $(t).focus(); });
+
+// ---- Decorate my door. Optional: a door nobody decorated looks and rings the way it always did.
+function fillWho() {
+const names = latest.map(h => h.name);
+["deco", "edit"].forEach(k => { $(k + "None").hidden = names.length > 0; $(k + "Spot").hidden = !names.length; });
+[$("dWho"), $("eWho")].forEach(who => {
+if (!who || [...who.options].map(o => o.value).join("\n") === names.join("\n")) return;
+const picked = who.value;
+who.replaceChildren(...names.map(n => el("option", n)));
+if (names.includes(picked)) who.value = picked;
+});
+}
+// ---- Update my office: name and PIN first, then their details come up filled in.
+function edit() {
+$("editSpot").replaceChildren($("editForm").content.cloneNode(true));
+fillWho();
+if (mine) $("eWho").value = mine.name;
+let who, pin;
+$("eOpen").onsubmit = e => {
+e.preventDefault();
+who = $("eWho").value; pin = $("ePin").value;
+say("Getting your details…");
+run(o => {
+if (!$("eSave")) return;
+say("");
+$("eOpen").hidden = true; $("eSave").hidden = false;
+set($("eName"), who + "'s office");
+$("eHelps").value = o.helps; $("eEmail").value = o.email; $("eLink").value = o.link;
+$("ePushLabel").textContent = o.push ? "New Pushover user key (leave blank to keep yours)" : "Your Pushover user key (optional)";
+$("eNoPushLabel").hidden = !o.push;
+$("eName").focus();
+}, "getOffice", who, pin);
+};
+$("eSave").onsubmit = e => {
+e.preventDefault();
+if ($("eNew").value !== $("eNew2").value) { say("The two new PINs don't match. Type them again."); $("eNew").focus(); return; }
+say("Saving…");
+const next = $("eNew").value;
+run(text => { say(text); if (next && mine && mine.name === who) mine.pin = next; load(); panel("editBtn", false); $("editBtn").focus(); }, "updateOffice", who, pin,
+{ helps: $("eHelps").value, email: $("eEmail").value, link: $("eLink").value, pin: next, push: $("ePush").value, noPush: $("eNoPush").checked });
+};
+}
+function decorate() {
+$("decoSpot").replaceChildren($("decoForm").content.cloneNode(true));
+fillWho();
+const fill = (id, list, name) => $(id).replaceChildren(...Object.keys(list).map(k => { const o = el("option", name(list[k])); o.value = k; return o; }));
+fill("dColor", PAINT, x => x[0]); fill("dDeco", DECO, x => x[0]); fill("dSound", KNOCKS, x => x);
+const now = () => ({ color: $("dColor").value, deco: $("dDeco").value, sound: $("dSound").value });
+const preview = () => { const d = now(); $("dDoor").replaceChildren(el("p", "Your door: " + doorWords(d) + ".")); paint($("dDoor"), d); };
+const current = () => { const h = latest.find(x => x.name === $("dWho").value), d = h && known(h.door) || { color: "blue", deco: "none", sound: "doorbell" };
+$("dColor").value = d.color; $("dDeco").value = d.deco; $("dSound").value = KNOCKS[d.sound] ? d.sound : "doorbell"; preview(); };
+if (mine) $("dWho").value = mine.name;
+current();
+$("dWho").onchange = current;
+$("dColor").onchange = $("dDeco").onchange = preview;
+$("dHear").onclick = () => ring($("dSound").value);
+$("decoSpot").querySelector("form").onsubmit = e => {
+e.preventDefault();
+const d = now();
+say("Decorating…");
+run(text => { say(text); load(); panel("decoBtn", false); $("decoBtn").focus(); }, "setDoor", $("dWho").value, $("dPin").value, d.color, d.deco, d.sound);
+};
+}
 
 $("refresh").onclick = () => ask("getBoard", [testCode]).then(b => { misses = 0; take(b, true); $("news").textContent = "List updated. " + count(b); later(); }, e => say(e.message));
 $("knockForm").onsubmit = e => {
@@ -383,7 +519,7 @@ e.preventDefault();
 say("Knocking…");
 sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); // so the answer can make a sound
 ask("knock", [chosen, $("name").value, $("email").value, $("about").value]).then(
-r => { say(r.say); waitFor(r.ticket); $("knockForm").hidden = true; $("about").value = ""; $("officesTitle").focus(); },
+r => { if (knockOf(chosen)) ring(knockOf(chosen)); say(r.say); waitFor(r.ticket); $("knockForm").hidden = true; $("about").value = ""; $("officesTitle").focus(); },
 e => { say(e.message); if (/didn't go through/.test(e.message)) ask("getBoard", [testCode]).then(b => take(b), () => {}); }); // their words stay in the form
 };
 // ---- the doorbell: while a host's office is open and this page is up, look for knocks
@@ -403,6 +539,16 @@ o.start(t); o.stop(t + 1.5);
 });
 });
 }
+// Each host's own knock. The plain doorbell is used if a sound can't load.
+const tapes = {};
+function ring(name) {
+sound = sound || new (window.AudioContext || window.webkitAudioContext)();
+sound.resume();
+if (!KNOCKS[name] || name === "doorbell") return Promise.resolve(ding());
+tapes[name] = tapes[name] || fetch("sounds/" + name + ".mp3").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((yes, no) => sound.decodeAudioData(b, yes, no)));
+return tapes[name].then(tape => { const s = sound.createBufferSource(); s.buffer = tape; s.connect(sound.destination); s.start(); }, () => { delete tapes[name]; ding(); });
+}
+const knockOf = name => { const h = latest.find(x => x.name === name), d = h && known(h.door); return d ? d.sound : ""; };
 // The message only exists while there's something to say, so screen readers don't find an empty line.
 function ringText(words) {
 if ($("ring")) $("ring").remove();
@@ -432,12 +578,12 @@ if (!r.knocks.length) { $("knocks").textContent = "Nobody's knocking right now."
 }
 const fresh = r.knocks.filter(k => !heard.has(k.id));
 fresh.forEach(k => heard.add(k.id));
-if (fresh.length) { ding(); ringText(fresh.map(k => k.name).join(" and ") + (fresh.length > 1 ? " are" : " is") + " at your door."); }
+if (fresh.length) { ring(knockOf(mine.name)); ringText(fresh.map(k => k.name).join(" and ") + (fresh.length > 1 ? " are" : " is") + " at your door."); }
 if (r.status ? r.status === "closed" : !r.open) { stop(); say("Your office is closed now."); load(); }
 }
 const look = () => mine && ask("getMyKnocks", [mine.name, mine.pin]).then(r => mine && showKnocks(r), () => {});
 function stop() { clearInterval(timer); mine = null; shown = ""; $("myDoor").hidden = true; ringText(""); }
-$("testBell").onclick = ding;
+$("testBell").onclick = () => ring(knockOf(me.value));
 
 const toggle = status => { const open = status !== false, who = { name: me.value, pin: $("pin").value };
 if (open) { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } // the browser only allows sound after a press
