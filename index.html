@@ -36,9 +36,12 @@ button.back{margin:0 0 20px;background:#fff;color:#1f4e8c;border-color:#1f4e8c}
 .door{background:#fff;border:4px solid #8a94a6;border-radius:48px 48px 10px 10px;padding:20px;margin:20px 0}
 .door.open{border-color:#0f766e;background:#fffbe6}
 .door.busy{border-color:#b45309;background:#fff7ed}
-/* A decorated door: its color goes across the top, words stay dark on a light background. */
-.lintel{margin:-20px -20px 16px;padding:12px 8px;border-radius:43px 43px 0 0;background:var(--paint);text-align:center;font-size:min(1.7rem,calc(44px/var(--adj,1)));line-height:1.3;letter-spacing:.35em;text-indent:.35em;min-height:1.3em;overflow:hidden}
-.big .lintel{margin:-12px -8px 12px;padding:8px 4px;border-radius:12px 12px 0 0;letter-spacing:.15em;text-indent:.15em}
+/* A decorated door is its color all over. --ink is white or near black, whichever reads best on that paint (7 to 1 or better). */
+.door.painted{background:var(--paint);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 3px var(--paint)}
+.door.painted button{background:var(--ink);color:var(--paint)}
+.door.painted :focus-visible{outline-color:var(--ink);outline-offset:3px}
+.lintel{margin:-8px -8px 12px;padding:4px;text-align:center;font-size:min(1.7rem,calc(44px/var(--adj,1)));line-height:1.3;letter-spacing:.35em;text-indent:.35em;min-height:1.3em;overflow:hidden}
+.big .lintel{margin:0 0 8px;padding:4px 0;letter-spacing:.15em;text-indent:.15em}
 a{color:#1f4e8c}
 :focus-visible{outline:4px solid #d97706;outline-offset:2px}
 .say{font-weight:bold;background:#fde68a;padding:10px 14px;border-radius:8px;margin:0 0 20px;font-size:min(1em,calc(34px/var(--adj,1)));line-height:1.4}
@@ -258,19 +261,22 @@ const set = (node, text) => { if (node.textContent !== text) node.textContent = 
 // Open and Still welcoming can be knocked on. Busy and Closed can't.
 const WORDS = { open: "open", welcome: "still welcoming", busy: "busy", closed: "closed" };
 const stat = h => h && WORDS[h.status] ? h.status : h && h.open ? "open" : "closed";
-// Decorated doors: [what it's called, the paint] and [what it's called, the pictures]
-const PAINT = { blue: ["Blue", "#1f4e8c"], red: ["Red", "#b3261e"], green: ["Green", "#1b7a3d"], purple: ["Purple", "#6b3fa0"], pink: ["Pink", "#d6478f"], orange: ["Orange", "#d9660b"], teal: ["Teal", "#0f766e"], gold: ["Gold", "#e0ab2b"] };
+// Decorated doors: [what it's called, the paint, the words] and [what it's called, the pictures]
+const DARK = "#101820", LIGHT = "#ffffff"; // the words on the door
+const PAINT = { blue: ["Blue", "#1f4e8c", LIGHT], red: ["Red", "#a11d17", LIGHT], green: ["Green", "#14602f", LIGHT], purple: ["Purple", "#6b3fa0", LIGHT], pink: ["Pink", "#f58cc0", DARK], orange: ["Orange", "#f7923a", DARK], teal: ["Teal", "#0b5a53", LIGHT], gold: ["Gold", "#ecbb3c", DARK] };
 const DECO = { none: ["No decoration", ""], notes: ["Music notes", "🎵🎶🎵"], flowers: ["Flowers", "🌸🌼🌸"], stars: ["Stars", "⭐🌟⭐"], hearts: ["Hearts", "💛💜💛"], butterflies: ["Butterflies", "🦋🌿🦋"], sunshine: ["Sunshine", "🌻🌞🌻"], piano: ["Piano", "🎶🎹🎶"], microphone: ["Microphone", "✨🎤✨"], snowflakes: ["Snowflakes", "❄️⛄❄️"] };
 const KNOCKS = { doorbell: "Doorbell", knock: "Knock on wood", haircut: "Shave and a haircut", piano: "Piano", harp: "Harp", claps: "Church claps", organ: "Organ", choir: "Choir" };
 const doorWords = d => PAINT[d.color][0] + " door" + (d.deco === "none" ? "" : " with " + (/^(piano|microphone)$/.test(d.deco) ? "a " : "") + DECO[d.deco][0].toLowerCase());
 const known = d => d && PAINT[d.color] && DECO[d.deco] ? d : null;
-// The colored top is for the eyes, the words say the same thing.
+// The color is for the eyes, the words say the same thing.
 function paint(box, d) {
 let top = box.querySelector(".lintel");
+box.classList.toggle("painted", !!d);
 if (!d) { if (top) top.remove(); return; }
 if (!top) { top = el("div", ""); top.className = "lintel"; top.setAttribute("aria-hidden", "true"); box.prepend(top); }
-top.style.setProperty("--paint", PAINT[d.color][1]);
+box.style.setProperty("--paint", PAINT[d.color][1]); box.style.setProperty("--ink", PAINT[d.color][2]);
 set(top, DECO[d.deco][1]);
+top.hidden = !DECO[d.deco][1];
 }
 function makeDoor(name) {
 const box = el("div", ""), title = el("h3", ""), about = el("p", "");
